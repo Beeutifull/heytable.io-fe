@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { tablesAPI } from '../services/api';
-import { Plus, Trash2, ArrowLeft, Loader2, QrCode, Download, RefreshCw } from 'lucide-react';
+import { Plus, Trash2, ArrowLeft, Loader2, QrCode, Download, RefreshCw, ExternalLink } from 'lucide-react';
 
 const TablesManagement = () => {
   const [tables, setTables] = useState([]);
@@ -101,47 +101,55 @@ const TablesManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/dashboard" className="text-gray-500 hover:text-gray-700">
+    <div className="min-h-screen bg-[#0A0A0A]">
+      {/* Header - matching landing navbar style */}
+      <header className="sticky top-0 z-20 px-4 pt-4">
+        <nav className="max-w-4xl mx-auto glass rounded-2xl border border-white/10 px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link
+              to="/dashboard"
+              className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+            >
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <h1 className="text-xl font-bold text-gray-900">Stolovi</h1>
+            <div>
+              <h1 className="text-lg font-semibold text-white">Stolovi</h1>
+              <p className="text-sm text-gray-500">QR kodovi za goste</p>
+            </div>
           </div>
           {tables.length > 0 && (
             <button
               onClick={downloadAllQRCodes}
               disabled={downloadingPdf}
-              className="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 flex items-center gap-2 disabled:opacity-50"
+              className="btn-primary flex items-center gap-2 text-sm disabled:opacity-50"
             >
               {downloadingPdf ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <Download className="w-4 h-4" />
               )}
-              Preuzmi sve QR kodove
+              <span className="hidden sm:inline">Preuzmi sve QR kodove</span>
+              <span className="sm:hidden">PDF</span>
             </button>
           )}
-        </div>
+        </nav>
       </header>
 
       <div className="max-w-4xl mx-auto px-4 py-6">
         {/* Add table form */}
-        <form onSubmit={handleAddTable} className="bg-white rounded-lg shadow-sm p-4 mb-6">
+        <form onSubmit={handleAddTable} className="glass rounded-2xl p-4 mb-6">
           <div className="flex gap-3">
             <input
               type="text"
               value={newTableNumber}
               onChange={(e) => setNewTableNumber(e.target.value)}
               placeholder="Broj stola (npr. 1, A1, Terasa 1)"
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="input-dark flex-1"
             />
             <button
               type="submit"
               disabled={adding || !newTableNumber.trim()}
-              className="bg-primary-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center gap-2"
+              className="btn-primary flex items-center gap-2 disabled:opacity-50"
             >
               {adding ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -156,63 +164,71 @@ const TablesManagement = () => {
         {/* Tables list */}
         {loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-red-500" />
           </div>
         ) : tables.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            Nemate nijedan sto. Dodajte prvi sto iznad.
+          <div className="text-center py-16">
+            <div className="w-16 h-16 rounded-2xl glass-light flex items-center justify-center mx-auto mb-4">
+              <QrCode className="w-8 h-8 text-gray-600" />
+            </div>
+            <p className="text-gray-500">Nemate nijedan sto. Dodajte prvi sto iznad.</p>
           </div>
         ) : (
           <div className="space-y-3">
             {tables.map((table) => (
               <div
                 key={table.id}
-                className="bg-white rounded-lg shadow-sm p-4"
+                className="glass rounded-2xl p-4 hover:border-red-500/30 transition-all duration-300"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
-                      <QrCode className="w-6 h-6 text-primary-600" />
+                    <div className="w-14 h-14 rounded-xl bg-red-500/20 flex items-center justify-center border border-red-500/30">
+                      <QrCode className="w-6 h-6 text-red-500" />
                     </div>
                     <div>
-                      <h3 className="font-medium text-gray-900">Sto {table.tableNumber}</h3>
+                      <h3 className="font-medium text-white">Sto {table.tableNumber}</h3>
                       <p className="text-sm text-gray-500 font-mono">{table.token}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
                     <button
                       onClick={() => downloadQRCode(table.id, table.tableNumber)}
-                      className="p-2 text-primary-600 hover:bg-primary-50 rounded"
+                      className="p-2.5 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
                       title="Preuzmi QR kod"
                     >
                       <Download className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleResetToken(table.id)}
-                      className="p-2 text-gray-500 hover:bg-gray-100 rounded"
+                      className="p-2.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                       title="Resetuj token"
                     >
                       <RefreshCw className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(table.id)}
-                      className="p-2 text-red-500 hover:bg-red-50 rounded"
+                      className="p-2.5 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                       title="Obriši"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                <div className="mt-3 pt-3 border-t">
-                  <p className="text-xs text-gray-400">Link za goste:</p>
-                  <a
-                    href={getTableUrl(table.token)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary-600 hover:underline break-all"
-                  >
-                    {getTableUrl(table.token)}
-                  </a>
+                <div className="mt-4 pt-4 border-t border-white/10">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-gray-500 mb-1">Link za goste:</p>
+                      <a
+                        href={getTableUrl(table.token)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm text-red-500 hover:text-red-400 transition-colors flex items-center gap-1 break-all"
+                      >
+                        {getTableUrl(table.token)}
+                        <ExternalLink className="w-3 h-3 flex-shrink-0" />
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}

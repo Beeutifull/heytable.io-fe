@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Mic, MicOff, Send, Plus, Minus, Loader2, Phone, ShoppingCart, X } from 'lucide-react';
+import { Mic, MicOff, Send, Plus, Minus, Loader2, Phone, ShoppingCart, X, CheckCircle } from 'lucide-react';
 import { publicAPI } from '../services/api';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
 
@@ -51,12 +51,10 @@ const GuestOrder = () => {
 
     setProcessing(true);
     try {
-      // Transkribuj audio
       const transcribeResponse = await publicAPI.transcribe(token, audioBlob);
       const text = transcribeResponse.data.transcript;
       setTranscript(text);
 
-      // Parsiraj u stavke
       const parseResponse = await publicAPI.parseOrder(token, text);
       if (parseResponse.data.error) {
         setError(parseResponse.data.error);
@@ -144,20 +142,26 @@ const GuestOrder = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+      <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A]">
+        <div className="text-center">
+          <Loader2 className="w-10 h-10 animate-spin text-red-500 mx-auto mb-4" />
+          <p className="text-gray-500">Učitavanje...</p>
+        </div>
       </div>
     );
   }
 
   if (error && !tableInfo) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] p-4">
         <div className="text-center">
-          <p className="text-red-600 mb-4">{error}</p>
+          <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto mb-4">
+            <X className="w-8 h-8 text-red-500" />
+          </div>
+          <p className="text-red-400 mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="text-primary-600 underline"
+            className="text-red-500 hover:text-red-400 transition-colors"
           >
             Pokušaj ponovo
           </button>
@@ -168,18 +172,18 @@ const GuestOrder = () => {
 
   if (orderSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-green-50 p-4">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
+      <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] p-4 relative overflow-hidden">
+        <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-green-500/10 rounded-full blur-[100px] pointer-events-none" />
+
+        <div className="text-center relative z-10">
+          <div className="w-20 h-20 rounded-2xl bg-green-500/20 border border-green-500/30 flex items-center justify-center mx-auto mb-6">
+            <CheckCircle className="w-10 h-10 text-green-500" />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Narudžbina poslata!</h2>
-          <p className="text-gray-600 mb-6">Konobar će vam uskoro doneti porudžbinu.</p>
+          <h2 className="text-2xl font-bold text-white mb-2">Narudžbina poslata!</h2>
+          <p className="text-gray-500 mb-8">Konobar će vam uskoro doneti porudžbinu.</p>
           <button
             onClick={() => setOrderSuccess(false)}
-            className="bg-primary-600 text-white px-6 py-2 rounded-lg"
+            className="btn-primary"
           >
             Nova narudžbina
           </button>
@@ -189,29 +193,29 @@ const GuestOrder = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-10">
+    <div className="min-h-screen bg-[#0A0A0A] pb-24">
+      {/* Header - matching phone mockup exactly */}
+      <header className="sticky top-0 z-20 bg-[#141414] border-b border-white/10">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
           <div>
-            <h1 className="font-semibold text-gray-900">{tableInfo?.restaurant?.name}</h1>
-            <p className="text-sm text-gray-500">Sto {tableInfo?.table?.tableNumber}</p>
+            <h1 className="font-semibold text-white text-sm">{tableInfo?.restaurant?.name}</h1>
+            <p className="text-xs text-gray-500">Sto {tableInfo?.table?.tableNumber}</p>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={callWaiter}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+              className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-white/15 transition-colors"
               title="Pozovi konobara"
             >
-              <Phone className="w-5 h-5" />
+              <Phone className="w-4 h-4 text-gray-400" />
             </button>
             <button
               onClick={() => setShowCart(true)}
-              className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+              className="relative w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-white/15 transition-colors"
             >
-              <ShoppingCart className="w-5 h-5" />
+              <ShoppingCart className="w-4 h-4 text-gray-400" />
               {cart.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary-600 text-white text-xs rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-medium">
                   {cart.reduce((sum, item) => sum + item.quantity, 0)}
                 </span>
               )}
@@ -223,99 +227,103 @@ const GuestOrder = () => {
       {/* Error toast */}
       {error && (
         <div className="max-w-lg mx-auto px-4 py-2">
-          <div className="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm flex items-center justify-between">
+          <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-2 rounded-xl text-sm flex items-center justify-between">
             <span>{error}</span>
-            <button onClick={() => setError(null)}>
+            <button onClick={() => setError(null)} className="p-1 hover:bg-red-500/20 rounded">
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
       )}
 
-      {/* Voice recording section */}
-      <div className="max-w-lg mx-auto px-4 py-6">
-        <div className="bg-white rounded-xl shadow-sm p-6 text-center">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">
+      {/* App Content - matching phone mockup */}
+      <div className="max-w-lg mx-auto p-4 space-y-4">
+        {/* Voice Recording Card - matching phone mockup exactly */}
+        <div className="bg-[#141414] rounded-2xl p-5 text-center border border-white/10">
+          <p className="text-sm font-medium text-white mb-4">
             {isRecording ? 'Slušam...' : processing ? 'Obrađujem...' : 'Recite šta želite da naručite'}
-          </h2>
+          </p>
 
-          <button
-            onClick={isRecording ? stopRecording : startRecording}
-            disabled={processing}
-            className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto transition-all ${
-              isRecording
-                ? 'bg-red-500 animate-pulse'
-                : processing
-                ? 'bg-gray-300'
-                : 'bg-primary-600 hover:bg-primary-700'
-            }`}
-          >
-            {processing ? (
-              <Loader2 className="w-8 h-8 text-white animate-spin" />
-            ) : isRecording ? (
-              <MicOff className="w-8 h-8 text-white" />
-            ) : (
-              <Mic className="w-8 h-8 text-white" />
+          {/* Mic Button with Pulse Animation - exactly like phone mockup */}
+          <div className="relative inline-flex items-center justify-center">
+            {isRecording && (
+              <div className="absolute w-20 h-20 bg-red-500/20 rounded-full animate-ping"></div>
             )}
-          </button>
+            <button
+              onClick={isRecording ? stopRecording : startRecording}
+              disabled={processing}
+              className={`relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 ${
+                isRecording
+                  ? 'bg-red-600'
+                  : processing
+                  ? 'bg-gray-700'
+                  : 'bg-red-500 shadow-lg shadow-red-500/30 hover:bg-red-600'
+              }`}
+            >
+              {processing ? (
+                <Loader2 className="w-7 h-7 text-white animate-spin" />
+              ) : isRecording ? (
+                <MicOff className="w-7 h-7 text-white" />
+              ) : (
+                <Mic className="w-7 h-7 text-white" />
+              )}
+            </button>
+          </div>
 
-          <p className="text-sm text-gray-500 mt-4">
-            {isRecording
-              ? 'Kliknite za prekid'
-              : processing
-              ? 'Molimo sačekajte...'
-              : 'Držite da govorite'}
+          <p className="text-xs text-gray-500 mt-4">
+            {isRecording ? 'Kliknite za prekid' : processing ? 'Molimo sačekajte...' : 'Pritisnite i govorite'}
           </p>
         </div>
 
-        {/* Transcript & parsed items */}
+        {/* Parsed Order Preview - matching phone mockup */}
         {transcript && parsedItems.length > 0 && (
-          <div className="mt-4 bg-white rounded-xl shadow-sm p-4">
-            <p className="text-sm text-gray-500 mb-3">"{transcript}"</p>
+          <div className="bg-[#141414] rounded-2xl p-4 border border-white/10">
+            <p className="text-xs text-gray-500 mb-2 italic">"{transcript}"</p>
 
             <div className="space-y-2">
               {parsedItems.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between py-2 border-b last:border-0">
+                <div key={idx} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
                   <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm font-medium text-white">{item.name}</p>
+                    <p className="text-xs text-gray-500">
                       {item.quantity}x {item.price} din
-                      {item.note && ` • ${item.note}`}
+                      {item.note && <span className="text-gray-600"> • {item.note}</span>}
                     </p>
                   </div>
-                  <p className="font-medium">{item.quantity * item.price} din</p>
+                  <p className="text-sm font-semibold text-white">{item.quantity * item.price} din</p>
                 </div>
               ))}
             </div>
 
+            {/* Add to cart button - matching phone mockup */}
             <button
               onClick={addParsedItemsToCart}
-              className="w-full mt-4 bg-primary-600 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2"
+              className="w-full mt-4 bg-red-500 text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-red-600 transition-colors"
             >
-              <Plus className="w-5 h-5" />
-              Dodaj u korpu
+              <Plus className="w-4 h-4" />
+              Dodaj u korpu • {parsedItems.reduce((sum, item) => sum + item.price * item.quantity, 0)} din
             </button>
           </div>
         )}
 
-        {/* Menu (manual selection) */}
-        <div className="mt-6">
-          <h3 className="text-lg font-medium text-gray-900 mb-3">Ili izaberite iz menija</h3>
+        {/* Menu Section - matching phone mockup */}
+        <div>
+          <p className="text-sm font-medium text-white mb-2">Ili izaberite iz menija</p>
           <div className="space-y-2">
             {tableInfo?.menu?.map((item) => (
               <div
                 key={item.id}
-                className="bg-white rounded-lg shadow-sm p-4 flex items-center justify-between"
+                className="bg-[#141414] rounded-xl p-3 flex items-center justify-between border border-white/10 hover:border-red-500/30 transition-colors"
               >
                 <div>
-                  <p className="font-medium text-gray-900">{item.name}</p>
-                  <p className="text-sm text-gray-500">{item.price} din</p>
+                  <p className="text-sm font-medium text-white">{item.name}</p>
+                  <p className="text-xs text-gray-500">{item.price} din</p>
                 </div>
                 <button
                   onClick={() => addToCart({ ...item, quantity: 1, note: null })}
-                  className="w-10 h-10 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center hover:bg-primary-200"
+                  className="w-8 h-8 bg-red-500/20 rounded-full flex items-center justify-center hover:bg-red-500/30 transition-colors"
                 >
-                  <Plus className="w-5 h-5" />
+                  <Plus className="w-4 h-4 text-red-500" />
                 </button>
               </div>
             ))}
@@ -323,63 +331,87 @@ const GuestOrder = () => {
         </div>
       </div>
 
+      {/* Floating cart button */}
+      {cart.length > 0 && !showCart && (
+        <div className="fixed bottom-6 left-4 right-4 max-w-lg mx-auto z-30">
+          <button
+            onClick={() => setShowCart(true)}
+            className="w-full btn-primary flex items-center justify-between"
+          >
+            <div className="flex items-center gap-2">
+              <ShoppingCart className="w-5 h-5" />
+              <span>{cart.reduce((sum, i) => sum + i.quantity, 0)} stavki</span>
+            </div>
+            <span className="font-bold">{getTotal()} din</span>
+          </button>
+        </div>
+      )}
+
       {/* Cart drawer */}
       {showCart && (
         <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/50" onClick={() => setShowCart(false)} />
-          <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-2xl max-h-[80vh] overflow-auto">
-            <div className="sticky top-0 bg-white px-4 py-3 border-b flex items-center justify-between">
-              <h3 className="font-semibold text-lg">Korpa</h3>
-              <button onClick={() => setShowCart(false)}>
-                <X className="w-6 h-6 text-gray-500" />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCart(false)} />
+          <div className="absolute bottom-0 left-0 right-0 bg-[#141414] rounded-t-3xl max-h-[85vh] overflow-auto border-t border-white/10">
+            <div className="sticky top-0 bg-[#141414] px-4 py-4 border-b border-white/10 flex items-center justify-between">
+              <h3 className="font-semibold text-lg text-white">Korpa</h3>
+              <button
+                onClick={() => setShowCart(false)}
+                className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              >
+                <X className="w-6 h-6" />
               </button>
             </div>
 
             {cart.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">Korpa je prazna</div>
+              <div className="p-12 text-center">
+                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4">
+                  <ShoppingCart className="w-8 h-8 text-gray-600" />
+                </div>
+                <p className="text-gray-500">Korpa je prazna</p>
+              </div>
             ) : (
               <>
                 <div className="p-4 space-y-3">
                   {cart.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3">
+                    <div key={idx} className="flex items-center gap-3 p-3 bg-[#0A0A0A] rounded-xl border border-white/10">
                       <div className="flex-1">
-                        <p className="font-medium">{item.name}</p>
+                        <p className="font-medium text-white">{item.name}</p>
                         <p className="text-sm text-gray-500">
                           {item.price} din
-                          {item.note && ` • ${item.note}`}
+                          {item.note && <span className="text-gray-600"> • {item.note}</span>}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => updateQuantity(idx, -1)}
-                          className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+                          className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:bg-white/10 transition-colors"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-8 text-center">{item.quantity}</span>
+                        <span className="w-8 text-center text-white font-medium">{item.quantity}</span>
                         <button
                           onClick={() => updateQuantity(idx, 1)}
-                          className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+                          className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:bg-white/10 transition-colors"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
                       </div>
-                      <p className="w-20 text-right font-medium">
+                      <p className="w-20 text-right font-medium text-white">
                         {item.price * item.quantity} din
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="sticky bottom-0 bg-white border-t p-4">
+                <div className="sticky bottom-0 bg-[#141414] border-t border-white/10 p-4">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-semibold">Ukupno:</span>
-                    <span className="text-xl font-bold">{getTotal()} din</span>
+                    <span className="text-gray-400">Ukupno:</span>
+                    <span className="text-2xl font-bold text-white">{getTotal()} din</span>
                   </div>
                   <button
                     onClick={submitOrder}
                     disabled={submitting}
-                    className="w-full bg-primary-600 text-white py-3 rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full bg-red-500 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-red-600 transition-colors disabled:opacity-50 shadow-lg shadow-red-500/30"
                   >
                     {submitting ? (
                       <Loader2 className="w-5 h-5 animate-spin" />

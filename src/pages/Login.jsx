@@ -28,44 +28,52 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background glow effects - matching landing */}
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-[128px] pointer-events-none" />
+
+      <div className="w-full max-w-md relative z-10">
+        {/* Logo and header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">HeyTable</h1>
-          <p className="text-gray-600 mt-2">Prijavite se na vaš restoran</p>
+          <a href="/" className="inline-block text-2xl font-bold tracking-tight mb-4">
+            <span className="text-red-500">Hey</span>Table
+          </a>
+          <p className="text-gray-400">Prijavite se na vaš restoran</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Login form card */}
+        <div className="glass rounded-2xl p-8">
+          <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="bg-red-50 text-red-600 px-4 py-3 rounded-lg text-sm">
+              <div className="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-xl text-sm">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Email
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input-dark"
                 placeholder="vas@email.com"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Lozinka
               </label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="input-dark"
                 placeholder="••••••••"
                 required
               />
@@ -74,18 +82,20 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-primary-600 text-white py-3 rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 flex items-center justify-center"
+              className="btn-primary w-full flex items-center justify-center"
             >
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Prijavi se'}
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-600 mt-4">
-            Nemate nalog?{' '}
-            <Link to="/register" className="text-primary-600 hover:underline">
-              Registrujte se
-            </Link>
-          </p>
+          <div className="mt-6 pt-6 border-t border-white/10">
+            <p className="text-center text-sm text-gray-400">
+              Nemate nalog?{' '}
+              <Link to="/register" className="text-red-500 hover:text-red-400 transition-colors">
+                Registrujte se
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

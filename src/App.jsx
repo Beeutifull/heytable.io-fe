@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { Loader2 } from 'lucide-react';
 
 // Pages
 import Login from './pages/Login';
@@ -9,16 +10,28 @@ import MenuManagement from './pages/MenuManagement';
 import TablesManagement from './pages/TablesManagement';
 import GuestOrder from './pages/GuestOrder';
 
+// Loading spinner component
+const LoadingSpinner = () => (
+  <div className="min-h-screen bg-surface flex items-center justify-center">
+    <div className="text-center">
+      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center mx-auto mb-4 shadow-glow animate-pulse">
+        <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M3 9h18v10a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+          <path d="M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2" />
+          <circle cx="12" cy="15" r="2" />
+        </svg>
+      </div>
+      <Loader2 className="w-6 h-6 animate-spin text-primary-500 mx-auto" />
+    </div>
+  </div>
+);
+
 // Protected Route component
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!user) {
@@ -33,11 +46,7 @@ const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (user) {
@@ -106,10 +115,19 @@ function App() {
           <Route
             path="*"
             element={
-              <div className="min-h-screen flex items-center justify-center bg-gray-50">
+              <div className="min-h-screen bg-surface flex items-center justify-center p-4">
                 <div className="text-center">
-                  <h1 className="text-4xl font-bold text-gray-900 mb-2">404</h1>
-                  <p className="text-gray-600">Stranica nije pronađena</p>
+                  <div className="w-20 h-20 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-6">
+                    <span className="text-4xl font-bold text-white/30">404</span>
+                  </div>
+                  <h1 className="text-2xl font-bold text-white mb-2">Stranica nije pronađena</h1>
+                  <p className="text-white/50 mb-6">Stranica koju tražite ne postoji.</p>
+                  <a
+                    href="/"
+                    className="text-primary-400 hover:text-primary-300 transition-colors"
+                  >
+                    Vratite se na početnu
+                  </a>
                 </div>
               </div>
             }
