@@ -1,0 +1,86 @@
+import axios from 'axios';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+
+const api = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+// Request interceptor - dodaj token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor - handle errors
+api.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error.response?.data || error);
+  }
+);
+
+// Auth
+export const authAPI = {
+  register: (data) => api.post('/auth/register', data),
+  login: (data) => api.post('/auth/login', data),
+  me: () => api.get('/auth/me')
+};
+
+// Menu
+export const menuAPI = {
+  getAll: () => api.get('/menu'),
+  create: (data) => api.post('/menu', data),
+  update: (id, data) => api.put(`/menu/${id}`, data),
+  delete: (id) => api.delete(`/menu/${id}`),
+  toggle: (id) => api.patch(`/menu/${id}/toggle`)
+};
+
+// Tables
+export const tablesAPI = {
+  getAll: () => api.get('/tables'),
+  create: (data) => api.post('/tables', data),
+  update: (id, data) => api.put(`/tables/${id}`, data),
+  delete: (id) => api.delete(`/tables/${id}`),
+  resetToken: (id) => api.post(`/tables/${id}/reset-token`),
+  getQRCodes: () => api.get('/tables/qr-codes', { responseType: 'blob' }),
+  getQRCode: (id) => api.get(`/tables/${id}/qr`, { responseType: 'blob' })
+};
+
+// Orders
+export const ordersAPI = {
+  getAll: (params) => api.get('/orders', { params }),
+  updateStatus: (id, status) => api.patch(`/orders/${id}/status`, { status }),
+  getWaiterCalls: () => api.get('/orders/waiter-calls'),
+  acknowledgeCall: (id) => api.patch(`/orders/waiter-calls/${id}/acknowledge`)
+};
+
+// Public (za goste - bez auth)
+export const publicAPI = {
+  getTableInfo: (token) => api.get(`/public/${token}`),
+  createOrder: (token, data) => api.post(`/public/${token}/order`, data),
+  callWaiter: (token, message) => api.post(`/public/${token}/call`, { message }),
+  parseOrder: (token, transcript) => api.post(`/public/${token}/parse`, { transcript }),
+  transcribe: async (token, audioBlob) => {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'recording.webm');
+    return api.post('/public/transcribe', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  }
+};
+
+export default api;
