@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { menuAPI } from '../services/api';
+import { useToast } from '../context/ToastContext';
 import { Plus, Edit2, Trash2, ArrowLeft, Loader2, X, Coffee } from 'lucide-react';
 
 const MenuManagement = () => {
+  const toast = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -27,7 +29,7 @@ const MenuManagement = () => {
       const response = await menuAPI.getAll();
       setItems(response.data || []);
     } catch (err) {
-      console.error('Error loading menu:', err);
+      toast.error(err.error?.message || 'Greška pri učitavanju menija');
     } finally {
       setLoading(false);
     }
@@ -79,13 +81,15 @@ const MenuManagement = () => {
     try {
       if (editingItem) {
         await menuAPI.update(editingItem.id, data);
+        toast.success('Stavka uspešno ažurirana');
       } else {
         await menuAPI.create(data);
+        toast.success('Stavka uspešno dodata');
       }
       loadMenu();
       closeModal();
     } catch (err) {
-      console.error('Error saving menu item:', err);
+      toast.error(err.error?.message || 'Greška pri čuvanju stavke');
     } finally {
       setSaving(false);
     }
@@ -98,9 +102,10 @@ const MenuManagement = () => {
 
     try {
       await menuAPI.delete(id);
+      toast.success('Stavka obrisana');
       loadMenu();
     } catch (err) {
-      console.error('Error deleting menu item:', err);
+      toast.error(err.error?.message || 'Greška pri brisanju stavke');
     }
   };
 
@@ -109,7 +114,7 @@ const MenuManagement = () => {
       await menuAPI.toggle(id);
       loadMenu();
     } catch (err) {
-      console.error('Error toggling menu item:', err);
+      toast.error(err.error?.message || 'Greška pri promeni dostupnosti');
     }
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { tablesAPI } from '../services/api';
+import { useToast } from '../context/ToastContext';
 import {
   Plus,
   Trash2,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 const TablesManagement = () => {
+  const toast = useToast();
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newTableNumber, setNewTableNumber] = useState('');
@@ -28,7 +30,7 @@ const TablesManagement = () => {
       const response = await tablesAPI.getAll();
       setTables(response.data || []);
     } catch (err) {
-      console.error('Error loading tables:', err);
+      toast.error(err.error?.message || 'Greška pri učitavanju stolova');
     } finally {
       setLoading(false);
     }
@@ -44,10 +46,10 @@ const TablesManagement = () => {
     try {
       await tablesAPI.create({ tableNumber: newTableNumber.trim() });
       setNewTableNumber('');
+      toast.success('Sto uspešno dodat');
       loadTables();
     } catch (err) {
-      console.error('Error adding table:', err);
-      alert(err.error?.message || 'Greška pri dodavanju stola');
+      toast.error(err.error?.message || 'Greška pri dodavanju stola');
     } finally {
       setAdding(false);
     }
@@ -60,9 +62,10 @@ const TablesManagement = () => {
 
     try {
       await tablesAPI.delete(id);
+      toast.success('Sto obrisan');
       loadTables();
     } catch (err) {
-      console.error('Error deleting table:', err);
+      toast.error(err.error?.message || 'Greška pri brisanju stola');
     }
   };
 
@@ -73,9 +76,10 @@ const TablesManagement = () => {
 
     try {
       await tablesAPI.resetToken(id);
+      toast.success('Token uspešno resetovan');
       loadTables();
     } catch (err) {
-      console.error('Error resetting token:', err);
+      toast.error(err.error?.message || 'Greška pri resetovanju tokena');
     }
   };
 
@@ -88,8 +92,8 @@ const TablesManagement = () => {
       a.download = `sto-${tableNumber}-qr.png`;
       a.click();
       URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Error downloading QR:', err);
+    } catch {
+      toast.error('Greška pri preuzimanju QR koda');
     }
   };
 
@@ -103,9 +107,8 @@ const TablesManagement = () => {
       a.download = 'qr-kodovi.pdf';
       a.click();
       URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error('Error downloading PDF:', err);
-      alert('Greška pri preuzimanju PDF-a');
+    } catch {
+      toast.error('Greška pri preuzimanju PDF-a');
     } finally {
       setDownloadingPdf(false);
     }

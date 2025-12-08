@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import { Loader2 } from 'lucide-react';
 
 // Pages
@@ -66,86 +67,91 @@ const PublicRoute = ({ children }) => {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Public routes */}
-          <Route
-            path="/login"
-            element={
-              <PublicRoute>
-                <Login />
-              </PublicRoute>
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <PublicRoute>
-                <Register />
-              </PublicRoute>
-            }
-          />
-          <Route
-            path="/complete-registration/:token"
-            element={
-              <PublicRoute>
-                <CompleteRegistration />
-              </PublicRoute>
-            }
-          />
+      <ToastProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Public routes */}
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicRoute>
+                  <Register />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/complete-registration/:token"
+              element={
+                <PublicRoute>
+                  <CompleteRegistration />
+                </PublicRoute>
+              }
+            />
 
-          {/* Guest order page (public, no auth needed) */}
-          <Route path="/o/:token" element={<GuestOrder />} />
+            {/* Guest order page (public, no auth needed) */}
+            <Route path="/o/:token" element={<GuestOrder />} />
 
-          {/* Protected dashboard routes */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/menu"
-            element={
-              <ProtectedRoute>
-                <MenuManagement />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/tables"
-            element={
-              <ProtectedRoute>
-                <TablesManagement />
-              </ProtectedRoute>
-            }
-          />
+            {/* Protected dashboard routes */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/menu"
+              element={
+                <ProtectedRoute>
+                  <MenuManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/tables"
+              element={
+                <ProtectedRoute>
+                  <TablesManagement />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Redirect root to dashboard or login */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            {/* Redirect root to dashboard or login */}
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-          {/* 404 */}
-          <Route
-            path="*"
-            element={
-              <div className="min-h-screen bg-surface flex items-center justify-center p-4">
-                <div className="text-center">
-                  <div className="w-20 h-20 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-6">
-                    <span className="text-4xl font-bold text-white/30">404</span>
+            {/* 404 */}
+            <Route
+              path="*"
+              element={
+                <div className="min-h-screen bg-surface flex items-center justify-center p-4">
+                  <div className="text-center">
+                    <div className="w-20 h-20 rounded-2xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto mb-6">
+                      <span className="text-4xl font-bold text-white/30">404</span>
+                    </div>
+                    <h1 className="text-2xl font-bold text-white mb-2">Stranica nije pronađena</h1>
+                    <p className="text-white/50 mb-6">Stranica koju tražite ne postoji.</p>
+                    <a
+                      href="/"
+                      className="text-primary-400 hover:text-primary-300 transition-colors"
+                    >
+                      Vratite se na početnu
+                    </a>
                   </div>
-                  <h1 className="text-2xl font-bold text-white mb-2">Stranica nije pronađena</h1>
-                  <p className="text-white/50 mb-6">Stranica koju tražite ne postoji.</p>
-                  <a href="/" className="text-primary-400 hover:text-primary-300 transition-colors">
-                    Vratite se na početnu
-                  </a>
                 </div>
-              </div>
-            }
-          />
-        </Routes>
-      </BrowserRouter>
+              }
+            />
+          </Routes>
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

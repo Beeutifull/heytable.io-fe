@@ -14,9 +14,11 @@ import {
 } from 'lucide-react';
 import { publicAPI } from '../services/api';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
+import { useToast } from '../context/ToastContext';
 
 const GuestOrder = () => {
   const { token } = useParams();
+  const toast = useToast();
   const [tableInfo, setTableInfo] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -150,9 +152,9 @@ const GuestOrder = () => {
   const callWaiter = async () => {
     try {
       await publicAPI.callWaiter(token);
-      alert('Konobar je pozvan!');
+      toast.success('Konobar je pozvan!');
     } catch {
-      setError('Greška pri pozivanju konobara.');
+      toast.error('Greška pri pozivanju konobara.');
     }
   };
 
