@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { tablesAPI } from '../services/api';
-import { Plus, Trash2, ArrowLeft, Loader2, QrCode, Download, RefreshCw, ExternalLink } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  ArrowLeft,
+  Loader2,
+  QrCode,
+  Download,
+  RefreshCw,
+  ExternalLink
+} from 'lucide-react';
 
 const TablesManagement = () => {
   const [tables, setTables] = useState([]);
@@ -27,7 +36,9 @@ const TablesManagement = () => {
 
   const handleAddTable = async (e) => {
     e.preventDefault();
-    if (!newTableNumber.trim()) return;
+    if (!newTableNumber.trim()) {
+      return;
+    }
 
     setAdding(true);
     try {
@@ -43,7 +54,9 @@ const TablesManagement = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Da li ste sigurni da želite da obrišete ovaj sto?')) return;
+    if (!confirm('Da li ste sigurni da želite da obrišete ovaj sto?')) {
+      return;
+    }
 
     try {
       await tablesAPI.delete(id);
@@ -54,7 +67,9 @@ const TablesManagement = () => {
   };
 
   const handleResetToken = async (id) => {
-    if (!confirm('Ovo će invalidirati stari QR kod. Nastaviti?')) return;
+    if (!confirm('Ovo će invalidirati stari QR kod. Nastaviti?')) {
+      return;
+    }
 
     try {
       await tablesAPI.resetToken(id);
@@ -151,29 +166,27 @@ const TablesManagement = () => {
               disabled={adding || !newTableNumber.trim()}
               className="btn-primary flex items-center gap-2 disabled:opacity-50"
             >
-              {adding ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Plus className="w-4 h-4" />
-              )}
+              {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Dodaj
             </button>
           </div>
         </form>
 
         {/* Tables list */}
-        {loading ? (
+        {loading && (
           <div className="flex justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-red-500" />
           </div>
-        ) : tables.length === 0 ? (
+        )}
+        {!loading && tables.length === 0 && (
           <div className="text-center py-16">
             <div className="w-16 h-16 rounded-2xl glass-light flex items-center justify-center mx-auto mb-4">
               <QrCode className="w-8 h-8 text-gray-600" />
             </div>
             <p className="text-gray-500">Nemate nijedan sto. Dodajte prvi sto iznad.</p>
           </div>
-        ) : (
+        )}
+        {!loading && tables.length > 0 && (
           <div className="space-y-3">
             {tables.map((table) => (
               <div

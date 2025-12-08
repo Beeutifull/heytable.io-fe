@@ -1,8 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { ordersAPI } from '../services/api';
-import { connectSocket, disconnectSocket, getSocket } from '../services/socket';
-import { Clock, CheckCircle, XCircle, Bell, Loader2, LogOut, QrCode, UtensilsCrossed, Menu } from 'lucide-react';
+import { connectSocket, disconnectSocket } from '../services/socket';
+import {
+  Clock,
+  CheckCircle,
+  XCircle,
+  Bell,
+  Loader2,
+  LogOut,
+  QrCode,
+  UtensilsCrossed,
+  Menu
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const statusConfig = {
@@ -41,9 +51,7 @@ const Dashboard = () => {
     });
 
     socket.on('order:updated', (updatedOrder) => {
-      setOrders((prev) =>
-        prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
-      );
+      setOrders((prev) => prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o)));
     });
 
     socket.on('waiter_call:new', (call) => {
@@ -52,14 +60,14 @@ const Dashboard = () => {
     });
 
     socket.on('waiter_call:ack', (call) => {
-      setWaiterCalls((prev) =>
-        prev.map((c) => (c.id === call.id ? call : c))
-      );
+      setWaiterCalls((prev) => prev.map((c) => (c.id === call.id ? call : c)));
     });
   };
 
   const playNotificationSound = () => {
-    const audio = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU');
+    const audio = new Audio(
+      'data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YU'
+    );
     audio.play().catch(() => {});
   };
 
@@ -161,13 +169,13 @@ const Dashboard = () => {
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center">
-                      <span className="font-bold text-yellow-500">{call.table?.tableNumber || '?'}</span>
+                      <span className="font-bold text-yellow-500">
+                        {call.table?.tableNumber || '?'}
+                      </span>
                     </div>
                     <div>
                       <span className="font-medium text-white">Sto {call.table?.tableNumber}</span>
-                      {call.message && (
-                        <span className="text-gray-400 ml-2">- {call.message}</span>
-                      )}
+                      {call.message && <span className="text-gray-400 ml-2">- {call.message}</span>}
                       <span className="text-sm text-gray-500 ml-2">
                         {formatTime(call.createdAt)}
                       </span>
@@ -203,18 +211,20 @@ const Dashboard = () => {
         </div>
 
         {/* Orders grid */}
-        {loading ? (
+        {loading && (
           <div className="flex justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-red-500" />
           </div>
-        ) : orders.length === 0 ? (
+        )}
+        {!loading && orders.length === 0 && (
           <div className="text-center py-16">
             <div className="w-16 h-16 rounded-2xl glass-light flex items-center justify-center mx-auto mb-4">
               <UtensilsCrossed className="w-8 h-8 text-gray-600" />
             </div>
             <p className="text-gray-500">Nema narudžbina</p>
           </div>
-        ) : (
+        )}
+        {!loading && orders.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {orders.map((order) => (
               <div
@@ -225,10 +235,14 @@ const Dashboard = () => {
                 <div className="p-4 border-b border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center border border-red-500/30">
-                      <span className="font-bold text-red-500">{order.table?.tableNumber || '?'}</span>
+                      <span className="font-bold text-red-500">
+                        {order.table?.tableNumber || '?'}
+                      </span>
                     </div>
                     <div>
-                      <p className="font-medium text-white">Sto {order.table?.tableNumber || 'N/A'}</p>
+                      <p className="font-medium text-white">
+                        Sto {order.table?.tableNumber || 'N/A'}
+                      </p>
                       <p className="text-sm text-gray-500 flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {formatTime(order.createdAt)}
@@ -248,9 +262,7 @@ const Dashboard = () => {
                         <span className="text-gray-300">
                           <span className="text-red-500 font-medium">{item.quantity}x</span>{' '}
                           {item.name}
-                          {item.note && (
-                            <span className="text-gray-500 ml-1">({item.note})</span>
-                          )}
+                          {item.note && <span className="text-gray-500 ml-1">({item.note})</span>}
                         </span>
                         <span className="text-gray-500">{item.price * item.quantity} din</span>
                       </li>

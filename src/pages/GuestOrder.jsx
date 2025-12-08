@@ -1,6 +1,17 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Mic, MicOff, Send, Plus, Minus, Loader2, Phone, ShoppingCart, X, CheckCircle } from 'lucide-react';
+import {
+  Mic,
+  MicOff,
+  Send,
+  Plus,
+  Minus,
+  Loader2,
+  Phone,
+  ShoppingCart,
+  X,
+  CheckCircle
+} from 'lucide-react';
 import { publicAPI } from '../services/api';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
 
@@ -23,7 +34,8 @@ const GuestOrder = () => {
   const [submitting, setSubmitting] = useState(false);
   const [orderSuccess, setOrderSuccess] = useState(false);
 
-  const { isRecording, audioBlob, startRecording, stopRecording, resetRecording } = useVoiceRecorder();
+  const { isRecording, audioBlob, startRecording, stopRecording, resetRecording } =
+    useVoiceRecorder();
 
   useEffect(() => {
     loadTableInfo();
@@ -39,7 +51,7 @@ const GuestOrder = () => {
     try {
       const response = await publicAPI.getTableInfo(token);
       setTableInfo(response.data);
-    } catch (err) {
+    } catch {
       setError('Sto nije pronađen ili nije aktivan.');
     } finally {
       setLoading(false);
@@ -47,7 +59,9 @@ const GuestOrder = () => {
   };
 
   const handleTranscribe = async () => {
-    if (!audioBlob) return;
+    if (!audioBlob) {
+      return;
+    }
 
     setProcessing(true);
     try {
@@ -61,7 +75,7 @@ const GuestOrder = () => {
       } else {
         setParsedItems(parseResponse.data.items);
       }
-    } catch (err) {
+    } catch {
       setError('Greška pri obradi snimka.');
     } finally {
       setProcessing(false);
@@ -83,17 +97,17 @@ const GuestOrder = () => {
     });
   };
 
-  const removeFromCart = (index) => {
-    setCart((prev) => prev.filter((_, i) => i !== index));
-  };
-
   const updateQuantity = (index, delta) => {
     setCart((prev) =>
-      prev.map((item, i) => {
-        if (i !== index) return item;
-        const newQty = item.quantity + delta;
-        return newQty > 0 ? { ...item, quantity: newQty } : item;
-      }).filter((item) => item.quantity > 0)
+      prev
+        .map((item, i) => {
+          if (i !== index) {
+            return item;
+          }
+          const newQty = item.quantity + delta;
+          return newQty > 0 ? { ...item, quantity: newQty } : item;
+        })
+        .filter((item) => item.quantity > 0)
     );
   };
 
@@ -109,7 +123,9 @@ const GuestOrder = () => {
   };
 
   const submitOrder = async () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0) {
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -124,7 +140,7 @@ const GuestOrder = () => {
       setOrderSuccess(true);
       setCart([]);
       setShowCart(false);
-    } catch (err) {
+    } catch {
       setError('Greška pri slanju narudžbine.');
     } finally {
       setSubmitting(false);
@@ -135,7 +151,7 @@ const GuestOrder = () => {
     try {
       await publicAPI.callWaiter(token);
       alert('Konobar je pozvan!');
-    } catch (err) {
+    } catch {
       setError('Greška pri pozivanju konobara.');
     }
   };
@@ -181,16 +197,54 @@ const GuestOrder = () => {
           </div>
           <h2 className="text-2xl font-bold text-white mb-2">Narudžbina poslata!</h2>
           <p className="text-gray-500 mb-8">Konobar će vam uskoro doneti porudžbinu.</p>
-          <button
-            onClick={() => setOrderSuccess(false)}
-            className="btn-primary"
-          >
+          <button onClick={() => setOrderSuccess(false)} className="btn-primary">
             Nova narudžbina
           </button>
         </div>
       </div>
     );
   }
+
+  // Helper functions to avoid nested ternaries
+  const getVoicePromptText = () => {
+    if (isRecording) {
+      return 'Slušam...';
+    }
+    if (processing) {
+      return 'Obrađujem...';
+    }
+    return 'Recite šta želite da naručite';
+  };
+
+  const getMicButtonClass = () => {
+    if (isRecording) {
+      return 'bg-red-600';
+    }
+    if (processing) {
+      return 'bg-gray-700';
+    }
+    return 'bg-red-500 shadow-lg shadow-red-500/30 hover:bg-red-600';
+  };
+
+  const getMicIcon = () => {
+    if (processing) {
+      return <Loader2 className="w-7 h-7 text-white animate-spin" />;
+    }
+    if (isRecording) {
+      return <MicOff className="w-7 h-7 text-white" />;
+    }
+    return <Mic className="w-7 h-7 text-white" />;
+  };
+
+  const getVoiceHintText = () => {
+    if (isRecording) {
+      return 'Kliknite za prekid';
+    }
+    if (processing) {
+      return 'Molimo sačekajte...';
+    }
+    return 'Pritisnite i govorite';
+  };
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] pb-24">
@@ -240,9 +294,7 @@ const GuestOrder = () => {
       <div className="max-w-lg mx-auto p-4 space-y-4">
         {/* Voice Recording Card - matching phone mockup exactly */}
         <div className="bg-[#141414] rounded-2xl p-5 text-center border border-white/10">
-          <p className="text-sm font-medium text-white mb-4">
-            {isRecording ? 'Slušam...' : processing ? 'Obrađujem...' : 'Recite šta želite da naručite'}
-          </p>
+          <p className="text-sm font-medium text-white mb-4">{getVoicePromptText()}</p>
 
           {/* Mic Button with Pulse Animation - exactly like phone mockup */}
           <div className="relative inline-flex items-center justify-center">
@@ -252,27 +304,13 @@ const GuestOrder = () => {
             <button
               onClick={isRecording ? stopRecording : startRecording}
               disabled={processing}
-              className={`relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 ${
-                isRecording
-                  ? 'bg-red-600'
-                  : processing
-                  ? 'bg-gray-700'
-                  : 'bg-red-500 shadow-lg shadow-red-500/30 hover:bg-red-600'
-              }`}
+              className={`relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 ${getMicButtonClass()}`}
             >
-              {processing ? (
-                <Loader2 className="w-7 h-7 text-white animate-spin" />
-              ) : isRecording ? (
-                <MicOff className="w-7 h-7 text-white" />
-              ) : (
-                <Mic className="w-7 h-7 text-white" />
-              )}
+              {getMicIcon()}
             </button>
           </div>
 
-          <p className="text-xs text-gray-500 mt-4">
-            {isRecording ? 'Kliknite za prekid' : processing ? 'Molimo sačekajte...' : 'Pritisnite i govorite'}
-          </p>
+          <p className="text-xs text-gray-500 mt-4">{getVoiceHintText()}</p>
         </div>
 
         {/* Parsed Order Preview - matching phone mockup */}
@@ -282,7 +320,10 @@ const GuestOrder = () => {
 
             <div className="space-y-2">
               {parsedItems.map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
+                <div
+                  key={idx}
+                  className="flex items-center justify-between py-2 border-b border-white/10 last:border-0"
+                >
                   <div>
                     <p className="text-sm font-medium text-white">{item.name}</p>
                     <p className="text-xs text-gray-500">
@@ -290,7 +331,9 @@ const GuestOrder = () => {
                       {item.note && <span className="text-gray-600"> • {item.note}</span>}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold text-white">{item.quantity * item.price} din</p>
+                  <p className="text-sm font-semibold text-white">
+                    {item.quantity * item.price} din
+                  </p>
                 </div>
               ))}
             </div>
@@ -301,7 +344,8 @@ const GuestOrder = () => {
               className="w-full mt-4 bg-red-500 text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-red-600 transition-colors"
             >
               <Plus className="w-4 h-4" />
-              Dodaj u korpu • {parsedItems.reduce((sum, item) => sum + item.price * item.quantity, 0)} din
+              Dodaj u korpu •{' '}
+              {parsedItems.reduce((sum, item) => sum + item.price * item.quantity, 0)} din
             </button>
           </div>
         )}
@@ -350,7 +394,10 @@ const GuestOrder = () => {
       {/* Cart drawer */}
       {showCart && (
         <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowCart(false)} />
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setShowCart(false)}
+          />
           <div className="absolute bottom-0 left-0 right-0 bg-[#141414] rounded-t-3xl max-h-[85vh] overflow-auto border-t border-white/10">
             <div className="sticky top-0 bg-[#141414] px-4 py-4 border-b border-white/10 flex items-center justify-between">
               <h3 className="font-semibold text-lg text-white">Korpa</h3>
@@ -373,7 +420,10 @@ const GuestOrder = () => {
               <>
                 <div className="p-4 space-y-3">
                   {cart.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-3 bg-[#0A0A0A] rounded-xl border border-white/10">
+                    <div
+                      key={idx}
+                      className="flex items-center gap-3 p-3 bg-[#0A0A0A] rounded-xl border border-white/10"
+                    >
                       <div className="flex-1">
                         <p className="font-medium text-white">{item.name}</p>
                         <p className="text-sm text-gray-500">
@@ -388,7 +438,9 @@ const GuestOrder = () => {
                         >
                           <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-8 text-center text-white font-medium">{item.quantity}</span>
+                        <span className="w-8 text-center text-white font-medium">
+                          {item.quantity}
+                        </span>
                         <button
                           onClick={() => updateQuantity(idx, 1)}
                           className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:bg-white/10 transition-colors"

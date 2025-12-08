@@ -16,7 +16,13 @@ const LoadingSpinner = () => (
   <div className="min-h-screen bg-surface flex items-center justify-center">
     <div className="text-center">
       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center mx-auto mb-4 shadow-glow animate-pulse">
-        <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          className="w-6 h-6 text-white"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <path d="M3 9h18v10a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
           <path d="M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2" />
           <circle cx="12" cy="15" r="2" />
@@ -131,10 +137,7 @@ function App() {
                   </div>
                   <h1 className="text-2xl font-bold text-white mb-2">Stranica nije pronađena</h1>
                   <p className="text-white/50 mb-6">Stranica koju tražite ne postoji.</p>
-                  <a
-                    href="/"
-                    className="text-primary-400 hover:text-primary-300 transition-colors"
-                  >
+                  <a href="/" className="text-primary-400 hover:text-primary-300 transition-colors">
                     Vratite se na početnu
                   </a>
                 </div>

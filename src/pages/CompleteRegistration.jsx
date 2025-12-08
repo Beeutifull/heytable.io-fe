@@ -150,9 +150,7 @@ const CompleteRegistration = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Lozinka
-              </label>
+              <label className="block text-sm font-medium text-gray-300 mb-2">Lozinka</label>
               <input
                 type="password"
                 value={password}

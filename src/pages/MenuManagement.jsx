@@ -62,8 +62,18 @@ const MenuManagement = () => {
     const data = {
       name: formData.name,
       price: parseInt(formData.price, 10),
-      aliases: formData.aliases ? formData.aliases.split(',').map((s) => s.trim()).filter(Boolean) : [],
-      modifiers: formData.modifiers ? formData.modifiers.split(',').map((s) => s.trim()).filter(Boolean) : []
+      aliases: formData.aliases
+        ? formData.aliases
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [],
+      modifiers: formData.modifiers
+        ? formData.modifiers
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : []
     };
 
     try {
@@ -82,7 +92,9 @@ const MenuManagement = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Da li ste sigurni da želite da obrišete ovu stavku?')) return;
+    if (!confirm('Da li ste sigurni da želite da obrišete ovu stavku?')) {
+      return;
+    }
 
     try {
       await menuAPI.delete(id);
@@ -129,11 +141,12 @@ const MenuManagement = () => {
       </header>
 
       <div className="max-w-4xl mx-auto px-4 py-6">
-        {loading ? (
+        {loading && (
           <div className="flex justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin text-red-500" />
           </div>
-        ) : items.length === 0 ? (
+        )}
+        {!loading && items.length === 0 && (
           <div className="text-center py-16">
             <div className="w-16 h-16 rounded-2xl glass-light flex items-center justify-center mx-auto mb-4">
               <Coffee className="w-8 h-8 text-gray-600" />
@@ -146,7 +159,8 @@ const MenuManagement = () => {
               Dodajte prvu stavku
             </button>
           </div>
-        ) : (
+        )}
+        {!loading && items.length > 0 && (
           <div className="space-y-3">
             {items.map((item) => (
               <div
@@ -170,9 +184,7 @@ const MenuManagement = () => {
                     </div>
                     <p className="text-red-500 font-medium">{item.price} din</p>
                     {item.aliases?.length > 0 && (
-                      <p className="text-sm text-gray-500 mt-1">
-                        Alias: {item.aliases.join(', ')}
-                      </p>
+                      <p className="text-sm text-gray-500 mt-1">Alias: {item.aliases.join(', ')}</p>
                     )}
                   </div>
                 </div>
@@ -224,9 +236,7 @@ const MenuManagement = () => {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Naziv
-                </label>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Naziv</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -238,9 +248,7 @@ const MenuManagement = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Cena (din)
-                </label>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Cena (din)</label>
                 <input
                   type="number"
                   value={formData.price}

@@ -31,7 +31,7 @@ export const useVoiceRecorder = () => {
         setAudioBlob(blob);
 
         // Zaustavi sve audio track-ove
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
       };
 
       mediaRecorderRef.current = mediaRecorder;

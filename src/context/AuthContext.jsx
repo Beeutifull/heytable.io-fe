@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authAPI.me();
       setUser(response.data);
-    } catch (error) {
+    } catch {
       localStorage.removeItem('token');
     } finally {
       setLoading(false);
@@ -55,7 +55,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, initiateRegistration, completeRegistration, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, initiateRegistration, completeRegistration, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

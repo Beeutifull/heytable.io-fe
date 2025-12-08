@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -19,7 +16,7 @@ export default {
           700: '#3f3f46',
           800: '#27272a',
           900: '#18181b',
-          950: '#0A0A0A',
+          950: '#0A0A0A'
         },
         // Surface colors (matching landing)
         surface: {
@@ -30,7 +27,7 @@ export default {
           300: '#0d0d0d',
           400: '#0A0A0A',
           500: '#080808',
-          600: '#050505',
+          600: '#050505'
         },
         // Primary - Red (matching landing #DC2626)
         primary: {
@@ -44,7 +41,7 @@ export default {
           700: '#b91c1c',
           800: '#991b1b',
           900: '#7f1d1d',
-          950: '#450a0a',
+          950: '#450a0a'
         },
         // Secondary accent - Orange/Amber
         accent: {
@@ -57,7 +54,7 @@ export default {
           600: '#ea580c',
           700: '#c2410c',
           800: '#9a3412',
-          900: '#7c2d12',
+          900: '#7c2d12'
         },
         // Success green
         success: {
@@ -70,7 +67,7 @@ export default {
           600: '#059669',
           700: '#047857',
           800: '#065f46',
-          900: '#064e3b',
+          900: '#064e3b'
         },
         // Warning/Pending yellow
         warning: {
@@ -83,7 +80,7 @@ export default {
           600: '#ca8a04',
           700: '#a16207',
           800: '#854d0e',
-          900: '#713f12',
+          900: '#713f12'
         },
         // Error red (slightly different shade for distinction)
         error: {
@@ -96,48 +93,50 @@ export default {
           600: '#dc2626',
           700: '#b91c1c',
           800: '#991b1b',
-          900: '#7f1d1d',
-        },
+          900: '#7f1d1d'
+        }
       },
       backgroundImage: {
         // Landing page gradients
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-dark': 'linear-gradient(180deg, #0A0A0A 0%, #050505 100%)',
-        'gradient-card': 'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+        'gradient-card':
+          'linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
         'gradient-red': 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
-        'gradient-glow': 'radial-gradient(ellipse at center, rgba(220,38,38,0.15) 0%, transparent 70%)',
+        'gradient-glow':
+          'radial-gradient(ellipse at center, rgba(220,38,38,0.15) 0%, transparent 70%)'
       },
       boxShadow: {
-        'glow': '0 0 40px rgba(220, 38, 38, 0.3)',
+        glow: '0 0 40px rgba(220, 38, 38, 0.3)',
         'glow-sm': '0 0 20px rgba(220, 38, 38, 0.15)',
         'glow-lg': '0 0 60px rgba(220, 38, 38, 0.4)',
         'inner-light': 'inset 0 1px 0 0 rgba(255,255,255,0.05)',
-        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2)',
+        card: '0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2)',
         'card-hover': '0 10px 20px -5px rgba(0, 0, 0, 0.4), 0 4px 8px -2px rgba(0, 0, 0, 0.3)',
-        'button': '0 4px 20px rgba(220, 38, 38, 0.4)',
-        'button-hover': '0 8px 30px rgba(220, 38, 38, 0.5)',
+        button: '0 4px 20px rgba(220, 38, 38, 0.4)',
+        'button-hover': '0 8px 30px rgba(220, 38, 38, 0.5)'
       },
       borderColor: {
-        'glass': 'rgba(255, 255, 255, 0.1)',
-        'glass-light': 'rgba(255, 255, 255, 0.08)',
+        glass: 'rgba(255, 255, 255, 0.1)',
+        'glass-light': 'rgba(255, 255, 255, 0.08)'
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'glow': 'glow 2s ease-in-out infinite alternate',
-        'float': 'float 3s ease-in-out infinite',
-        'ping-slow': 'ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite',
+        glow: 'glow 2s ease-in-out infinite alternate',
+        float: 'float 3s ease-in-out infinite',
+        'ping-slow': 'ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite'
       },
       keyframes: {
         glow: {
           '0%': { boxShadow: '0 0 20px rgba(220, 38, 38, 0.3)' },
-          '100%': { boxShadow: '0 0 40px rgba(220, 38, 38, 0.5)' },
+          '100%': { boxShadow: '0 0 40px rgba(220, 38, 38, 0.5)' }
         },
         float: {
           '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-      },
-    },
+          '50%': { transform: 'translateY(-10px)' }
+        }
+      }
+    }
   },
-  plugins: [],
-}
+  plugins: []
+};

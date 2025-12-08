@@ -45,9 +45,7 @@ const Register = () => {
               <Mail className="w-8 h-8 text-red-500" />
             </div>
             <h2 className="text-xl font-semibold text-white mb-2">Proverite vaš email</h2>
-            <p className="text-gray-400 mb-2">
-              Poslali smo link za potvrdu na:
-            </p>
+            <p className="text-gray-400 mb-2">Poslali smo link za potvrdu na:</p>
             <p className="text-white font-medium mb-6">{email}</p>
             <p className="text-sm text-gray-500 mb-6">
               Kliknite na link u emailu da završite registraciju. Link važi 24 sata.
@@ -108,9 +106,7 @@ const Register = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Email
-              </label>
+              <label className="block text-sm font-medium text-gray-300 mb-2">Email</label>
               <input
                 type="email"
                 value={email}
