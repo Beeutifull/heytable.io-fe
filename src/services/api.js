@@ -48,7 +48,17 @@ export const menuAPI = {
   create: (data) => api.post('/menu', data),
   update: (id, data) => api.put(`/menu/${id}`, data),
   delete: (id) => api.delete(`/menu/${id}`),
-  toggle: (id) => api.patch(`/menu/${id}/toggle`)
+  toggle: (id) => api.patch(`/menu/${id}/toggle`),
+  bulkImport: (items) => api.post('/menu/import', { items })
+};
+
+// Categories
+export const categoriesAPI = {
+  getAll: () => api.get('/categories'),
+  create: (data) => api.post('/categories', data),
+  update: (id, data) => api.put(`/categories/${id}`, data),
+  delete: (id) => api.delete(`/categories/${id}`),
+  reorder: (orderedIds) => api.patch('/categories/reorder', { orderedIds })
 };
 
 // Tables
@@ -59,7 +69,18 @@ export const tablesAPI = {
   delete: (id) => api.delete(`/tables/${id}`),
   resetToken: (id) => api.post(`/tables/${id}/reset-token`),
   getQRCodes: () => api.get('/tables/qr-codes', { responseType: 'blob' }),
-  getQRCode: (id) => api.get(`/tables/${id}/qr`, { responseType: 'blob' })
+  getQRCode: (id) => api.get(`/tables/${id}/qr`, { responseType: 'blob' }),
+  bulkImport: (tables) => api.post('/tables/import', { tables })
+};
+
+// Onboarding
+export const onboardingAPI = {
+  getStatus: () => api.get('/onboarding/status'),
+  complete: () => api.post('/onboarding/complete'),
+  getMenuTemplate: () => api.get('/onboarding/templates/menu', { responseType: 'text' }),
+  getTablesTemplate: () => api.get('/onboarding/templates/tables', { responseType: 'text' }),
+  generateTables: (count, prefix) =>
+    api.get('/onboarding/generate-tables', { params: { count, prefix } })
 };
 
 // Orders

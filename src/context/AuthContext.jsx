@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { authAPI } from '../services/api';
+import { authAPI, onboardingAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -19,8 +19,14 @@ export const AuthProvider = ({ children }) => {
     }
 
     try {
-      const response = await authAPI.me();
-      setUser(response.data);
+      const [userResponse, onboardingResponse] = await Promise.all([
+        authAPI.me(),
+        onboardingAPI.getStatus()
+      ]);
+      setUser({
+        ...userResponse.data,
+        hasCompletedOnboarding: onboardingResponse.data.hasCompletedOnboarding
+      });
     } catch {
       localStorage.removeItem('token');
     } finally {
@@ -28,10 +34,27 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const refreshOnboardingStatus = async () => {
+    try {
+      const response = await onboardingAPI.getStatus();
+      setUser((prev) =>
+        prev ? { ...prev, hasCompletedOnboarding: response.data.hasCompletedOnboarding } : null
+      );
+    } catch {
+      // ignore
+    }
+  };
+
   const login = async (email, password) => {
     const response = await authAPI.login({ email, password });
     localStorage.setItem('token', response.data.token);
-    setUser(response.data.restaurant);
+
+    // Dohvati onboarding status
+    const onboardingResponse = await onboardingAPI.getStatus();
+    setUser({
+      ...response.data.restaurant,
+      hasCompletedOnboarding: onboardingResponse.data.hasCompletedOnboarding
+    });
     return response.data;
   };
 
@@ -45,7 +68,11 @@ export const AuthProvider = ({ children }) => {
   const completeRegistration = async (token, password) => {
     const response = await authAPI.completeRegistration({ token, password });
     localStorage.setItem('token', response.data.token);
-    setUser(response.data.restaurant);
+    // Novi korisnik - onboarding nije završen
+    setUser({
+      ...response.data.restaurant,
+      hasCompletedOnboarding: false
+    });
     return response.data;
   };
 
@@ -56,7 +83,15 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, initiateRegistration, completeRegistration, logout }}
+      value={{
+        user,
+        loading,
+        login,
+        initiateRegistration,
+        completeRegistration,
+        logout,
+        refreshOnboardingStatus
+      }}
     >
       {children}
     </AuthContext.Provider>

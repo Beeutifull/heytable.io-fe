@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import CompleteRegistration from './pages/CompleteRegistration';
+import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import MenuManagement from './pages/MenuManagement';
 import TablesManagement from './pages/TablesManagement';
@@ -35,7 +36,7 @@ const LoadingSpinner = () => (
 );
 
 // Protected Route component
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, requireOnboarding = true }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -46,10 +47,35 @@ const ProtectedRoute = ({ children }) => {
     return <Navigate to="/login" replace />;
   }
 
+  // Ako korisnik nije završio onboarding, preusmeri ga
+  if (requireOnboarding && !user.hasCompletedOnboarding) {
+    return <Navigate to="/onboarding" replace />;
+  }
+
   return children;
 };
 
-// Public Route (redirect to dashboard if logged in)
+// Onboarding Route - samo za korisnike koji nisu završili onboarding
+const OnboardingRoute = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Ako je onboarding završen, idi na dashboard
+  if (user.hasCompletedOnboarding) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+// Public Route (redirect to dashboard or onboarding if logged in)
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
@@ -58,6 +84,10 @@ const PublicRoute = ({ children }) => {
   }
 
   if (user) {
+    // Preusmeri na onboarding ako nije završen
+    if (!user.hasCompletedOnboarding) {
+      return <Navigate to="/onboarding" replace />;
+    }
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -98,6 +128,16 @@ function App() {
 
             {/* Guest order page (public, no auth needed) */}
             <Route path="/o/:token" element={<GuestOrder />} />
+
+            {/* Onboarding (requires auth, but not completed onboarding) */}
+            <Route
+              path="/onboarding"
+              element={
+                <OnboardingRoute>
+                  <Onboarding />
+                </OnboardingRoute>
+              }
+            />
 
             {/* Protected dashboard routes */}
             <Route
