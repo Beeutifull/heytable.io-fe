@@ -28,7 +28,7 @@ const STEPS = [
 const Onboarding = () => {
   const toast = useToast();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, refreshOnboardingStatus } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
 
@@ -263,6 +263,7 @@ const Onboarding = () => {
     setLoading(true);
     try {
       await onboardingAPI.complete();
+      await refreshOnboardingStatus();
       toast.success('Podešavanje završeno!');
       navigate('/dashboard');
     } catch (err) {
