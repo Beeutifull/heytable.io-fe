@@ -68,7 +68,7 @@ const CompleteRegistration = () => {
     return (
       <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-red-500 animate-spin mx-auto mb-4" />
+          <Loader2 className="w-12 h-12 text-orange-500 animate-spin mx-auto mb-4" />
           <p className="text-gray-400">Proveravam link...</p>
         </div>
       </div>
@@ -79,12 +79,12 @@ const CompleteRegistration = () => {
   if (!tokenValid) {
     return (
       <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
-        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-[128px] pointer-events-none" />
+        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-orange-500/20 rounded-full blur-[128px] pointer-events-none" />
 
         <div className="w-full max-w-md relative z-10">
           <div className="text-center mb-8">
             <a href="/" className="inline-block text-2xl font-bold tracking-tight mb-4">
-              <span className="text-red-500">Hey</span>Table
+              <span className="text-orange-500">Hey</span>Table
             </a>
           </div>
 
@@ -107,14 +107,14 @@ const CompleteRegistration = () => {
   return (
     <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background glow effects */}
-      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-[128px] pointer-events-none" />
-      <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-orange-500/20 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-[128px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo and header */}
         <div className="text-center mb-8">
           <a href="/" className="inline-block text-2xl font-bold tracking-tight mb-4">
-            <span className="text-red-500">Hey</span>Table
+            <span className="text-orange-500">Hey</span>Table
           </a>
           <p className="text-gray-400">Završite registraciju</p>
         </div>

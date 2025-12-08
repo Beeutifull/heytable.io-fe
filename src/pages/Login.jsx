@@ -30,14 +30,14 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background glow effects - matching landing */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-[128px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-orange-500/20 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-[128px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo and header */}
         <div className="text-center mb-8">
           <a href="/" className="inline-block text-2xl font-bold tracking-tight mb-4">
-            <span className="text-red-500">Hey</span>Table
+            <span className="text-orange-500">Hey</span>Table
           </a>
           <p className="text-gray-400">Prijavite se na vaš restoran</p>
         </div>
@@ -87,7 +87,7 @@ const Login = () => {
           <div className="mt-6 pt-6 border-t border-white/10">
             <p className="text-center text-sm text-gray-400">
               Nemate nalog?{' '}
-              <Link to="/register" className="text-red-500 hover:text-red-400 transition-colors">
+              <Link to="/register" className="text-orange-500 hover:text-orange-400 transition-colors">
                 Registrujte se
               </Link>
             </p>

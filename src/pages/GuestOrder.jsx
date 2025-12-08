@@ -162,7 +162,7 @@ const GuestOrder = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A]">
         <div className="text-center">
-          <Loader2 className="w-10 h-10 animate-spin text-red-500 mx-auto mb-4" />
+          <Loader2 className="w-10 h-10 animate-spin text-orange-500 mx-auto mb-4" />
           <p className="text-gray-500">Učitavanje...</p>
         </div>
       </div>
@@ -220,12 +220,12 @@ const GuestOrder = () => {
 
   const getMicButtonClass = () => {
     if (isRecording) {
-      return 'bg-red-600';
+      return 'bg-orange-600';
     }
     if (processing) {
       return 'bg-gray-700';
     }
-    return 'bg-red-500 shadow-lg shadow-red-500/30 hover:bg-red-600';
+    return 'bg-orange-500 shadow-lg shadow-orange-500/30 hover:bg-orange-600';
   };
 
   const getMicIcon = () => {
@@ -271,7 +271,7 @@ const GuestOrder = () => {
             >
               <ShoppingCart className="w-4 h-4 text-gray-400" />
               {cart.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-medium">
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 text-white text-[10px] rounded-full flex items-center justify-center font-medium">
                   {cart.reduce((sum, item) => sum + item.quantity, 0)}
                 </span>
               )}
@@ -301,7 +301,7 @@ const GuestOrder = () => {
           {/* Mic Button with Pulse Animation - exactly like phone mockup */}
           <div className="relative inline-flex items-center justify-center">
             {isRecording && (
-              <div className="absolute w-20 h-20 bg-red-500/20 rounded-full animate-ping"></div>
+              <div className="absolute w-20 h-20 bg-orange-500/20 rounded-full animate-ping"></div>
             )}
             <button
               onClick={isRecording ? stopRecording : startRecording}
@@ -343,7 +343,7 @@ const GuestOrder = () => {
             {/* Add to cart button - matching phone mockup */}
             <button
               onClick={addParsedItemsToCart}
-              className="w-full mt-4 bg-red-500 text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-red-600 transition-colors"
+              className="w-full mt-4 bg-orange-500 text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-orange-600 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Dodaj u korpu •{' '}
@@ -359,7 +359,7 @@ const GuestOrder = () => {
             {tableInfo?.menu?.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#141414] rounded-xl p-3 flex items-center justify-between border border-white/10 hover:border-red-500/30 transition-colors"
+                className="bg-[#141414] rounded-xl p-3 flex items-center justify-between border border-white/10 hover:border-orange-500/30 transition-colors"
               >
                 <div>
                   <p className="text-sm font-medium text-white">{item.name}</p>
@@ -367,9 +367,9 @@ const GuestOrder = () => {
                 </div>
                 <button
                   onClick={() => addToCart({ ...item, quantity: 1, note: null })}
-                  className="w-8 h-8 bg-red-500/20 rounded-full flex items-center justify-center hover:bg-red-500/30 transition-colors"
+                  className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center hover:bg-orange-500/30 transition-colors"
                 >
-                  <Plus className="w-4 h-4 text-red-500" />
+                  <Plus className="w-4 h-4 text-orange-500" />
                 </button>
               </div>
             ))}
@@ -465,7 +465,7 @@ const GuestOrder = () => {
                   <button
                     onClick={submitOrder}
                     disabled={submitting}
-                    className="w-full bg-red-500 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-red-600 transition-colors disabled:opacity-50 shadow-lg shadow-red-500/30"
+                    className="w-full bg-orange-500 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-orange-600 transition-colors disabled:opacity-50 shadow-lg shadow-orange-500/30"
                   >
                     {submitting ? (
                       <Loader2 className="w-5 h-5 animate-spin" />

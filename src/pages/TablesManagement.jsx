@@ -178,7 +178,7 @@ const TablesManagement = () => {
         {/* Tables list */}
         {loading && (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
           </div>
         )}
         {!loading && tables.length === 0 && (
@@ -194,12 +194,12 @@ const TablesManagement = () => {
             {tables.map((table) => (
               <div
                 key={table.id}
-                className="glass rounded-2xl p-4 hover:border-red-500/30 transition-all duration-300"
+                className="glass rounded-2xl p-4 hover:border-orange-500/30 transition-all duration-300"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-xl bg-red-500/20 flex items-center justify-center border border-red-500/30">
-                      <QrCode className="w-6 h-6 text-red-500" />
+                    <div className="w-14 h-14 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
+                      <QrCode className="w-6 h-6 text-orange-500" />
                     </div>
                     <div>
                       <h3 className="font-medium text-white">Sto {table.tableNumber}</h3>
@@ -209,7 +209,7 @@ const TablesManagement = () => {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => downloadQRCode(table.id, table.tableNumber)}
-                      className="p-2.5 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                      className="p-2.5 text-orange-500 hover:bg-orange-500/10 rounded-lg transition-colors"
                       title="Preuzmi QR kod"
                     >
                       <Download className="w-4 h-4" />
@@ -238,7 +238,7 @@ const TablesManagement = () => {
                         href={getTableUrl(table.token)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-red-500 hover:text-red-400 transition-colors flex items-center gap-1 break-all"
+                        className="text-sm text-orange-500 hover:text-orange-400 transition-colors flex items-center gap-1 break-all"
                       >
                         {getTableUrl(table.token)}
                         <ExternalLink className="w-3 h-3 flex-shrink-0" />

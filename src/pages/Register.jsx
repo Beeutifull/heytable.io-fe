@@ -31,18 +31,18 @@ const Register = () => {
   if (emailSent) {
     return (
       <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
-        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-[128px] pointer-events-none" />
+        <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-orange-500/20 rounded-full blur-[128px] pointer-events-none" />
 
         <div className="w-full max-w-md relative z-10">
           <div className="text-center mb-8">
             <a href="/" className="inline-block text-2xl font-bold tracking-tight mb-4">
-              <span className="text-red-500">Hey</span>Table
+              <span className="text-orange-500">Hey</span>Table
             </a>
           </div>
 
           <div className="glass rounded-2xl p-8 text-center">
-            <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
-              <Mail className="w-8 h-8 text-red-500" />
+            <div className="w-16 h-16 bg-orange-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Mail className="w-8 h-8 text-orange-500" />
             </div>
             <h2 className="text-xl font-semibold text-white mb-2">Proverite vaš email</h2>
             <p className="text-gray-400 mb-2">Poslali smo link za potvrdu na:</p>
@@ -56,7 +56,7 @@ const Register = () => {
                 setEmail('');
                 setName('');
               }}
-              className="text-red-500 hover:text-red-400 transition-colors text-sm inline-flex items-center gap-2"
+              className="text-orange-500 hover:text-orange-400 transition-colors text-sm inline-flex items-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Pokušaj sa drugim emailom
@@ -70,14 +70,14 @@ const Register = () => {
   return (
     <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background glow effects - matching landing */}
-      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-red-500/20 rounded-full blur-[128px] pointer-events-none" />
-      <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-red-500/10 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-orange-500/20 rounded-full blur-[128px] pointer-events-none" />
+      <div className="absolute bottom-1/3 left-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-[128px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Logo and header */}
         <div className="text-center mb-8">
           <a href="/" className="inline-block text-2xl font-bold tracking-tight mb-4">
-            <span className="text-red-500">Hey</span>Table
+            <span className="text-orange-500">Hey</span>Table
           </a>
           <p className="text-gray-400">Registrujte vaš restoran</p>
         </div>
@@ -130,7 +130,7 @@ const Register = () => {
           <div className="mt-6 pt-6 border-t border-white/10">
             <p className="text-center text-sm text-gray-400">
               Već imate nalog?{' '}
-              <Link to="/login" className="text-red-500 hover:text-red-400 transition-colors">
+              <Link to="/login" className="text-orange-500 hover:text-orange-400 transition-colors">
                 Prijavite se
               </Link>
             </p>

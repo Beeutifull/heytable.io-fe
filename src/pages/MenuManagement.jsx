@@ -148,7 +148,7 @@ const MenuManagement = () => {
       <div className="max-w-4xl mx-auto px-4 py-6">
         {loading && (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
           </div>
         )}
         {!loading && items.length === 0 && (
@@ -159,7 +159,7 @@ const MenuManagement = () => {
             <p className="text-gray-500 mb-4">Nemate nijednu stavku u meniju</p>
             <button
               onClick={() => openModal()}
-              className="text-red-500 hover:text-red-400 transition-colors"
+              className="text-orange-500 hover:text-orange-400 transition-colors"
             >
               Dodajte prvu stavku
             </button>
@@ -170,13 +170,13 @@ const MenuManagement = () => {
             {items.map((item) => (
               <div
                 key={item.id}
-                className={`glass rounded-2xl p-4 flex items-center justify-between hover:border-red-500/30 transition-all duration-300 ${
+                className={`glass rounded-2xl p-4 flex items-center justify-between hover:border-orange-500/30 transition-all duration-300 ${
                   !item.isAvailable ? 'opacity-50' : ''
                 }`}
               >
                 <div className="flex items-center gap-4 flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-red-500/20 flex items-center justify-center border border-red-500/30">
-                    <Coffee className="w-5 h-5 text-red-500" />
+                  <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
+                    <Coffee className="w-5 h-5 text-orange-500" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
@@ -187,7 +187,7 @@ const MenuManagement = () => {
                         </span>
                       )}
                     </div>
-                    <p className="text-red-500 font-medium">{item.price} din</p>
+                    <p className="text-orange-500 font-medium">{item.price} din</p>
                     {item.aliases?.length > 0 && (
                       <p className="text-sm text-gray-500 mt-1">Alias: {item.aliases.join(', ')}</p>
                     )}

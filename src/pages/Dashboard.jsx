@@ -121,7 +121,7 @@ const Dashboard = () => {
         <nav className="max-w-6xl mx-auto glass rounded-2xl border border-white/10 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <a href="/" className="text-xl font-bold tracking-tight">
-              <span className="text-red-500">Hey</span>Table
+              <span className="text-orange-500">Hey</span>Table
             </a>
             <span className="text-gray-600">|</span>
             <span className="text-gray-400 text-sm">{user?.name}</span>
@@ -201,7 +201,7 @@ const Dashboard = () => {
               onClick={() => setFilter(status)}
               className={`px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                 filter === status
-                  ? 'bg-red-500 text-white shadow-lg shadow-red-500/30'
+                  ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30'
                   : 'glass-light text-gray-400 hover:text-white'
               }`}
             >
@@ -213,7 +213,7 @@ const Dashboard = () => {
         {/* Orders grid */}
         {loading && (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-orange-500" />
           </div>
         )}
         {!loading && orders.length === 0 && (
@@ -229,13 +229,13 @@ const Dashboard = () => {
             {orders.map((order) => (
               <div
                 key={order.id}
-                className="glass rounded-2xl overflow-hidden hover:border-red-500/30 transition-all duration-300 hover-lift"
+                className="glass rounded-2xl overflow-hidden hover:border-orange-500/30 transition-all duration-300 hover-lift"
               >
                 {/* Card header */}
                 <div className="p-4 border-b border-white/10 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center border border-red-500/30">
-                      <span className="font-bold text-red-500">
+                    <div className="w-12 h-12 bg-orange-500/20 rounded-xl flex items-center justify-center border border-orange-500/30">
+                      <span className="font-bold text-orange-500">
                         {order.table?.tableNumber || '?'}
                       </span>
                     </div>
@@ -260,7 +260,7 @@ const Dashboard = () => {
                     {order.items?.map((item, idx) => (
                       <li key={idx} className="flex justify-between text-sm">
                         <span className="text-gray-300">
-                          <span className="text-red-500 font-medium">{item.quantity}x</span>{' '}
+                          <span className="text-orange-500 font-medium">{item.quantity}x</span>{' '}
                           {item.name}
                           {item.note && <span className="text-gray-500 ml-1">({item.note})</span>}
                         </span>
@@ -281,7 +281,7 @@ const Dashboard = () => {
                       <>
                         <button
                           onClick={() => updateOrderStatus(order.id, 'confirmed')}
-                          className="flex-1 py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 flex items-center justify-center gap-2 transition-all shadow-lg shadow-red-500/30"
+                          className="flex-1 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-medium hover:bg-orange-600 flex items-center justify-center gap-2 transition-all shadow-lg shadow-orange-500/30"
                         >
                           <CheckCircle className="w-4 h-4" />
                           Potvrdi
