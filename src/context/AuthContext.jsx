@@ -35,8 +35,15 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  const register = async (name, email, password) => {
-    const response = await authAPI.register({ name, email, password });
+  // Faza 1: Inicira registraciju - šalje verifikacioni email
+  const initiateRegistration = async (name, email) => {
+    const response = await authAPI.initiateRegistration({ name, email });
+    return response.data;
+  };
+
+  // Faza 2: Završava registraciju - kreira nalog sa passwordom
+  const completeRegistration = async (token, password) => {
+    const response = await authAPI.completeRegistration({ token, password });
     localStorage.setItem('token', response.data.token);
     setUser(response.data.restaurant);
     return response.data;
@@ -48,7 +55,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, initiateRegistration, completeRegistration, logout }}>
       {children}
     </AuthContext.Provider>
   );

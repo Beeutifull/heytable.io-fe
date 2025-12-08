@@ -35,7 +35,9 @@ api.interceptors.response.use(
 
 // Auth
 export const authAPI = {
-  register: (data) => api.post('/auth/register', data),
+  initiateRegistration: (data) => api.post('/auth/register', data),
+  completeRegistration: (data) => api.post('/auth/complete-registration', data),
+  verifyToken: (token) => api.get(`/auth/verify-token/${token}`),
   login: (data) => api.post('/auth/login', data),
   me: () => api.get('/auth/me')
 };

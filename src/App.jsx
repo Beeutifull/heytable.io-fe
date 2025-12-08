@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 // Pages
 import Login from './pages/Login';
 import Register from './pages/Register';
+import CompleteRegistration from './pages/CompleteRegistration';
 import Dashboard from './pages/Dashboard';
 import MenuManagement from './pages/MenuManagement';
 import TablesManagement from './pages/TablesManagement';
@@ -75,6 +76,14 @@ function App() {
             element={
               <PublicRoute>
                 <Register />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path="/complete-registration/:token"
+            element={
+              <PublicRoute>
+                <CompleteRegistration />
               </PublicRoute>
             }
           />
