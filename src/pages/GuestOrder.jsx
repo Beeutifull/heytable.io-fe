@@ -113,6 +113,10 @@ const GuestOrder = () => {
     );
   };
 
+  const removeFromCart = (index) => {
+    setCart((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const addParsedItemsToCart = () => {
     parsedItems.forEach((item) => addToCart(item));
     setParsedItems([]);
@@ -426,8 +430,15 @@ const GuestOrder = () => {
                       key={idx}
                       className="flex items-center gap-3 p-3 bg-[#0A0A0A] rounded-xl border border-white/10"
                     >
-                      <div className="flex-1">
-                        <p className="font-medium text-white">{item.name}</p>
+                      <button
+                        onClick={() => removeFromCart(idx)}
+                        className="w-7 h-7 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors flex-shrink-0"
+                        title="Ukloni stavku"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-white truncate">{item.name}</p>
                         <p className="text-sm text-gray-500">
                           {item.price} din
                           {item.note && <span className="text-gray-600"> • {item.note}</span>}
@@ -450,7 +461,7 @@ const GuestOrder = () => {
                           <Plus className="w-4 h-4" />
                         </button>
                       </div>
-                      <p className="w-20 text-right font-medium text-white">
+                      <p className="w-20 text-right font-medium text-white flex-shrink-0">
                         {item.price * item.quantity} din
                       </p>
                     </div>

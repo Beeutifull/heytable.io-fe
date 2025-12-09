@@ -12,13 +12,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const checkAuth = async () => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
     try {
+      // Cookie se automatski šalje - samo probaj da dobiješ usera
       const [userResponse, onboardingResponse] = await Promise.all([
         authAPI.me(),
         onboardingAPI.getStatus()
@@ -28,7 +23,8 @@ export const AuthProvider = ({ children }) => {
         hasCompletedOnboarding: onboardingResponse.data.hasCompletedOnboarding
       });
     } catch {
-      localStorage.removeItem('token');
+      // Nema validnog cookie-ja ili je istekao - korisnik nije ulogovan
+      setUser(null);
     } finally {
       setLoading(false);
     }
@@ -47,7 +43,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     const response = await authAPI.login({ email, password });
-    localStorage.setItem('token', response.data.token);
+    // Cookie se automatski setuje od strane backend-a
 
     // Dohvati onboarding status
     const onboardingResponse = await onboardingAPI.getStatus();
@@ -67,7 +63,7 @@ export const AuthProvider = ({ children }) => {
   // Faza 2: Završava registraciju - kreira nalog sa passwordom
   const completeRegistration = async (token, password) => {
     const response = await authAPI.completeRegistration({ token, password });
-    localStorage.setItem('token', response.data.token);
+    // Cookie se automatski setuje od strane backend-a
     // Novi korisnik - onboarding nije završen
     setUser({
       ...response.data.restaurant,
@@ -76,8 +72,12 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  const logout = () => {
-    localStorage.removeItem('token');
+  const logout = async () => {
+    try {
+      await authAPI.logout(); // Briše cookie na backendu
+    } catch {
+      // Ignoriši grešku - svejedno brišemo lokalnog usera
+    }
     setUser(null);
   };
 

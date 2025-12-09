@@ -6,27 +6,22 @@ const api = axios.create({
   baseURL: API_URL,
   headers: {
     'Content-Type': 'application/json'
-  }
-});
-
-// Request interceptor - dodaj token
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
   },
-  (error) => Promise.reject(error)
-);
+  withCredentials: true // VAŽNO: šalje cookies sa svakim requestom
+});
 
 // Response interceptor - handle errors
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('token');
+    const isAuthEndpoint = error.config?.url?.includes('/auth/');
+    const isOnLoginPage = window.location.pathname === '/login';
+
+    // Redirect na login samo ako:
+    // - 401 greška
+    // - NIJE auth endpoint (login, register, itd.)
+    // - NISMO već na login stranici
+    if (error.response?.status === 401 && !isAuthEndpoint && !isOnLoginPage) {
       window.location.href = '/login';
     }
     return Promise.reject(error.response?.data || error);
@@ -39,6 +34,7 @@ export const authAPI = {
   completeRegistration: (data) => api.post('/auth/complete-registration', data),
   verifyToken: (token) => api.get(`/auth/verify-token/${token}`),
   login: (data) => api.post('/auth/login', data),
+  logout: () => api.post('/auth/logout'),
   me: () => api.get('/auth/me')
 };
 
