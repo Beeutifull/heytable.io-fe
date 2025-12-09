@@ -45,7 +45,14 @@ export const menuAPI = {
   update: (id, data) => api.put(`/menu/${id}`, data),
   delete: (id) => api.delete(`/menu/${id}`),
   toggle: (id) => api.patch(`/menu/${id}/toggle`),
-  bulkImport: (items) => api.post('/menu/import', { items })
+  bulkImport: (items) => api.post('/menu/import', { items }),
+  uploadImage: async (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return api.post('/menu/upload-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  }
 };
 
 // Categories

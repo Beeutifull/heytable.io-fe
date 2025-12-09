@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { menuAPI } from '../services/api';
 import { useToast } from '../context/ToastContext';
-import { Plus, Edit2, Trash2, ArrowLeft, Loader2, X, Coffee } from 'lucide-react';
+import { Plus, Edit2, Trash2, ArrowLeft, Loader2, X, Coffee, Upload, Image } from 'lucide-react';
 
 const MenuManagement = () => {
   const toast = useToast();
@@ -11,14 +11,18 @@ const MenuManagement = () => {
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
 
   // Form state
   const [formData, setFormData] = useState({
     name: '',
     price: '',
     aliases: '',
-    modifiers: ''
+    modifiers: '',
+    imageUrl: ''
   });
+  const [imagePreview, setImagePreview] = useState(null);
 
   useEffect(() => {
     loadMenu();
@@ -42,11 +46,14 @@ const MenuManagement = () => {
         name: item.name,
         price: item.price.toString(),
         aliases: (item.aliases || []).join(', '),
-        modifiers: (item.modifiers || []).join(', ')
+        modifiers: (item.modifiers || []).join(', '),
+        imageUrl: item.imageUrl || ''
       });
+      setImagePreview(item.imageUrl || null);
     } else {
       setEditingItem(null);
-      setFormData({ name: '', price: '', aliases: '', modifiers: '' });
+      setFormData({ name: '', price: '', aliases: '', modifiers: '', imageUrl: '' });
+      setImagePreview(null);
     }
     setShowModal(true);
   };
@@ -54,7 +61,49 @@ const MenuManagement = () => {
   const closeModal = () => {
     setShowModal(false);
     setEditingItem(null);
-    setFormData({ name: '', price: '', aliases: '', modifiers: '' });
+    setFormData({ name: '', price: '', aliases: '', modifiers: '', imageUrl: '' });
+    setImagePreview(null);
+  };
+
+  const handleImageSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validacija
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+      toast.error('Dozvoljeni formati: JPEG, PNG, WebP, GIF');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Maksimalna veličina slike je 5MB');
+      return;
+    }
+
+    // Preview
+    const reader = new FileReader();
+    reader.onload = (e) => setImagePreview(e.target.result);
+    reader.readAsDataURL(file);
+
+    // Upload
+    setUploading(true);
+    try {
+      const response = await menuAPI.uploadImage(file);
+      setFormData((prev) => ({ ...prev, imageUrl: response.data.imageUrl }));
+      toast.success('Slika uspešno uploadovana');
+    } catch (err) {
+      toast.error(err.error?.message || 'Greška pri uploadu slike');
+      setImagePreview(formData.imageUrl || null);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const removeImage = () => {
+    setFormData((prev) => ({ ...prev, imageUrl: '' }));
+    setImagePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -64,6 +113,7 @@ const MenuManagement = () => {
     const data = {
       name: formData.name,
       price: parseInt(formData.price, 10),
+      imageUrl: formData.imageUrl || null,
       aliases: formData.aliases
         ? formData.aliases
             .split(',')
@@ -175,9 +225,17 @@ const MenuManagement = () => {
                 }`}
               >
                 <div className="flex items-center gap-4 flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
-                    <Coffee className="w-5 h-5 text-orange-500" />
-                  </div>
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      className="w-12 h-12 rounded-xl object-cover border border-white/10"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
+                      <Coffee className="w-5 h-5 text-orange-500" />
+                    </div>
+                  )}
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <h3 className="font-medium text-white">{item.name}</h3>
@@ -294,9 +352,60 @@ const MenuManagement = () => {
                 />
               </div>
 
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Slika proizvoda
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleImageSelect}
+                  className="hidden"
+                />
+                {imagePreview ? (
+                  <div className="relative">
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="w-full h-32 object-cover rounded-xl border border-white/10"
+                    />
+                    {uploading && (
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center rounded-xl">
+                        <Loader2 className="w-6 h-6 animate-spin text-orange-500" />
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={removeImage}
+                      className="absolute top-2 right-2 p-1.5 bg-red-500/80 hover:bg-red-500 text-white rounded-lg transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={uploading}
+                    className="w-full h-32 border-2 border-dashed border-white/20 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-orange-500/50 hover:bg-white/5 transition-all"
+                  >
+                    {uploading ? (
+                      <Loader2 className="w-6 h-6 animate-spin text-orange-500" />
+                    ) : (
+                      <>
+                        <Upload className="w-6 h-6 text-gray-500" />
+                        <span className="text-sm text-gray-500">Klikni za upload</span>
+                        <span className="text-xs text-gray-600">Max 5MB (JPEG, PNG, WebP)</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploading}
                 className="btn-primary w-full flex items-center justify-center"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Sačuvaj'}
