@@ -11,7 +11,8 @@ import {
   LogOut,
   QrCode,
   UtensilsCrossed,
-  Menu
+  Menu,
+  BarChart3
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -127,6 +128,13 @@ const Dashboard = () => {
             <span className="text-gray-400 text-sm">{user?.name}</span>
           </div>
           <div className="flex items-center gap-1">
+            <Link
+              to="/dashboard/analytics"
+              className="text-sm text-gray-400 hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5 flex items-center gap-2"
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span className="hidden sm:inline">Analitika</span>
+            </Link>
             <Link
               to="/dashboard/menu"
               className="text-sm text-gray-400 hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-white/5 flex items-center gap-2"

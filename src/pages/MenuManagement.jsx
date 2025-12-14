@@ -1,23 +1,59 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { menuAPI } from '../services/api';
+import { menuAPI, categoriesAPI } from '../services/api';
 import { useToast } from '../context/ToastContext';
-import { Plus, Edit2, Trash2, ArrowLeft, Loader2, X, Coffee, Upload, Image } from 'lucide-react';
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  ArrowLeft,
+  Loader2,
+  X,
+  Coffee,
+  Upload,
+  ChevronDown,
+  ChevronRight,
+  FolderOpen,
+  FolderClosed
+} from 'lucide-react';
 
 const MenuManagement = () => {
   const toast = useToast();
   const [items, setItems] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState(new Set());
   const fileInputRef = useRef(null);
+
+  // Toggle category expand/collapse
+  const toggleCategory = (categoryId) => {
+    setExpandedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+      return next;
+    });
+  };
+
+  // Expand all categories on initial load
+  const expandAllCategories = (cats) => {
+    const allIds = new Set(cats.map((c) => c.id));
+    allIds.add(null); // For uncategorized
+    setExpandedCategories(allIds);
+  };
 
   // Form state
   const [formData, setFormData] = useState({
     name: '',
     price: '',
+    categoryId: '',
     aliases: '',
     modifiers: '',
     imageUrl: ''
@@ -25,26 +61,65 @@ const MenuManagement = () => {
   const [imagePreview, setImagePreview] = useState(null);
 
   useEffect(() => {
-    loadMenu();
+    loadData();
   }, []);
 
-  const loadMenu = async () => {
+  const loadData = async () => {
     try {
-      const response = await menuAPI.getAll();
-      setItems(response.data || []);
+      const [menuRes, catRes] = await Promise.all([menuAPI.getAll(), categoriesAPI.getAll()]);
+      setItems(menuRes.data || []);
+      setCategories(catRes.data || []);
+      // Expand all categories on first load
+      if (expandedCategories.size === 0) {
+        expandAllCategories(catRes.data || []);
+      }
     } catch (err) {
-      toast.error(err.error?.message || 'Greška pri učitavanju menija');
+      toast.error(err.error?.message || 'Greška pri učitavanju podataka');
     } finally {
       setLoading(false);
     }
   };
 
-  const openModal = (item = null) => {
+  // Grupiši stavke po kategorijama
+  const groupedItems = useMemo(() => {
+    const grouped = new Map();
+    const uncategorized = [];
+
+    // Sortiraj kategorije po sortOrder
+    const sortedCategories = [...categories].sort((a, b) => a.sortOrder - b.sortOrder);
+
+    // Inicijalizuj grupe za sve kategorije (uključujući prazne)
+    for (const cat of sortedCategories) {
+      grouped.set(cat.id, { category: cat, items: [] });
+    }
+
+    // Rasporedi stavke u grupe
+    for (const item of items) {
+      if (item.categoryId && grouped.has(item.categoryId)) {
+        grouped.get(item.categoryId).items.push(item);
+      } else {
+        uncategorized.push(item);
+      }
+    }
+
+    // Konvertuj u niz (uključi SVE kategorije, čak i prazne)
+    const result = Array.from(grouped.values());
+
+    // Dodaj nekategorisane na kraj ako postoje
+    if (uncategorized.length > 0) {
+      result.push({ category: { id: null, name: 'Bez kategorije' }, items: uncategorized });
+    }
+
+    return result;
+  }, [items, categories]);
+
+  const openModal = (item = null, defaultCategoryId = '') => {
     if (item) {
       setEditingItem(item);
       setFormData({
         name: item.name,
         price: item.price.toString(),
+        categoryId: item.categoryId || '',
         aliases: (item.aliases || []).join(', '),
         modifiers: (item.modifiers || []).join(', '),
         imageUrl: item.imageUrl || ''
@@ -52,7 +127,14 @@ const MenuManagement = () => {
       setImagePreview(item.imageUrl || null);
     } else {
       setEditingItem(null);
-      setFormData({ name: '', price: '', aliases: '', modifiers: '', imageUrl: '' });
+      setFormData({
+        name: '',
+        price: '',
+        categoryId: defaultCategoryId,
+        aliases: '',
+        modifiers: '',
+        imageUrl: ''
+      });
       setImagePreview(null);
     }
     setShowModal(true);
@@ -61,13 +143,15 @@ const MenuManagement = () => {
   const closeModal = () => {
     setShowModal(false);
     setEditingItem(null);
-    setFormData({ name: '', price: '', aliases: '', modifiers: '', imageUrl: '' });
+    setFormData({ name: '', price: '', categoryId: '', aliases: '', modifiers: '', imageUrl: '' });
     setImagePreview(null);
   };
 
   const handleImageSelect = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file) {
+      return;
+    }
 
     // Validacija
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
@@ -113,6 +197,7 @@ const MenuManagement = () => {
     const data = {
       name: formData.name,
       price: parseInt(formData.price, 10),
+      categoryId: formData.categoryId || null,
       imageUrl: formData.imageUrl || null,
       aliases: formData.aliases
         ? formData.aliases
@@ -136,7 +221,7 @@ const MenuManagement = () => {
         await menuAPI.create(data);
         toast.success('Stavka uspešno dodata');
       }
-      loadMenu();
+      loadData();
       closeModal();
     } catch (err) {
       toast.error(err.error?.message || 'Greška pri čuvanju stavke');
@@ -153,7 +238,7 @@ const MenuManagement = () => {
     try {
       await menuAPI.delete(id);
       toast.success('Stavka obrisana');
-      loadMenu();
+      loadData();
     } catch (err) {
       toast.error(err.error?.message || 'Greška pri brisanju stavke');
     }
@@ -162,7 +247,7 @@ const MenuManagement = () => {
   const handleToggle = async (id) => {
     try {
       await menuAPI.toggle(id);
-      loadMenu();
+      loadData();
     } catch (err) {
       toast.error(err.error?.message || 'Greška pri promeni dostupnosti');
     }
@@ -216,67 +301,128 @@ const MenuManagement = () => {
           </div>
         )}
         {!loading && items.length > 0 && (
-          <div className="space-y-3">
-            {items.map((item) => (
-              <div
-                key={item.id}
-                className={`glass rounded-2xl p-4 flex items-center justify-between hover:border-orange-500/30 transition-all duration-300 ${
-                  !item.isAvailable ? 'opacity-50' : ''
-                }`}
-              >
-                <div className="flex items-center gap-4 flex-1">
-                  {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.name}
-                      className="w-12 h-12 rounded-xl object-cover border border-white/10"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
-                      <Coffee className="w-5 h-5 text-orange-500" />
+          <div className="space-y-4">
+            {groupedItems.map((group) => {
+              const isExpanded = expandedCategories.has(group.category.id);
+              const categoryKey = group.category.id || 'uncategorized';
+
+              return (
+                <div key={categoryKey} className="glass rounded-2xl overflow-hidden">
+                  {/* Category Header - Clickable */}
+                  <div
+                    className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 transition-colors"
+                    onClick={() => toggleCategory(group.category.id)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
+                        {isExpanded ? (
+                          <FolderOpen className="w-4 h-4 text-orange-500" />
+                        ) : (
+                          <FolderClosed className="w-4 h-4 text-orange-500" />
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4 text-gray-500" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-gray-500" />
+                        )}
+                        <h2 className="text-lg font-semibold text-white">{group.category.name}</h2>
+                        <span className="text-sm text-gray-500">({group.items.length})</span>
+                      </div>
+                    </div>
+                    {/* Add item to category button */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openModal(null, group.category.id || '');
+                      }}
+                      className="p-2 text-gray-400 hover:text-orange-500 hover:bg-orange-500/10 rounded-lg transition-colors"
+                      title={`Dodaj stavku u ${group.category.name}`}
+                    >
+                      <Plus className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {/* Items in this category - Collapsible */}
+                  {isExpanded && group.items.length > 0 && (
+                    <div className="px-4 pb-4 space-y-3">
+                      {group.items.map((item) => (
+                        <div
+                          key={item.id}
+                          className={`glass rounded-2xl p-4 flex items-center justify-between hover:border-orange-500/30 transition-all duration-300 ${
+                            !item.isAvailable ? 'opacity-50' : ''
+                          }`}
+                        >
+                          <div className="flex items-center gap-4 flex-1">
+                            {item.imageUrl ? (
+                              <img
+                                src={item.imageUrl}
+                                alt={item.name}
+                                className="w-12 h-12 rounded-xl object-cover border border-white/10"
+                              />
+                            ) : (
+                              <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center border border-orange-500/30">
+                                <Coffee className="w-5 h-5 text-orange-500" />
+                              </div>
+                            )}
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                <h3 className="font-medium text-white">{item.name}</h3>
+                                {!item.isAvailable && (
+                                  <span className="text-xs glass-light text-gray-500 px-2 py-0.5 rounded-full">
+                                    Nedostupno
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-orange-500 font-medium">{item.price} din</p>
+                              {item.aliases?.length > 0 && (
+                                <p className="text-sm text-gray-500 mt-1">
+                                  Alias: {item.aliases.join(', ')}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleToggle(item.id)}
+                              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                                item.isAvailable
+                                  ? 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30'
+                                  : 'glass-light text-gray-500 hover:bg-white/10'
+                              }`}
+                            >
+                              {item.isAvailable ? 'Dostupno' : 'Nedostupno'}
+                            </button>
+                            <button
+                              onClick={() => openModal(item)}
+                              className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleDelete(item.id)}
+                              className="p-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   )}
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-medium text-white">{item.name}</h3>
-                      {!item.isAvailable && (
-                        <span className="text-xs glass-light text-gray-500 px-2 py-0.5 rounded-full">
-                          Nedostupno
-                        </span>
-                      )}
+
+                  {/* Empty category message */}
+                  {isExpanded && group.items.length === 0 && (
+                    <div className="px-4 pb-4">
+                      <p className="text-gray-500 text-sm text-center py-4">
+                        Nema stavki u ovoj kategoriji
+                      </p>
                     </div>
-                    <p className="text-orange-500 font-medium">{item.price} din</p>
-                    {item.aliases?.length > 0 && (
-                      <p className="text-sm text-gray-500 mt-1">Alias: {item.aliases.join(', ')}</p>
-                    )}
-                  </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleToggle(item.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                      item.isAvailable
-                        ? 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30'
-                        : 'glass-light text-gray-500 hover:bg-white/10'
-                    }`}
-                  >
-                    {item.isAvailable ? 'Dostupno' : 'Nedostupno'}
-                  </button>
-                  <button
-                    onClick={() => openModal(item)}
-                    className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(item.id)}
-                    className="p-2 text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -321,6 +467,22 @@ const MenuManagement = () => {
                   min="0"
                   required
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">Kategorija</label>
+                <select
+                  value={formData.categoryId}
+                  onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
+                  className="input-dark"
+                >
+                  <option value="">Bez kategorije</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

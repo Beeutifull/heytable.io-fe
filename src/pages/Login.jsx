@@ -87,7 +87,10 @@ const Login = () => {
           <div className="mt-6 pt-6 border-t border-white/10">
             <p className="text-center text-sm text-gray-400">
               Nemate nalog?{' '}
-              <Link to="/register" className="text-orange-500 hover:text-orange-400 transition-colors">
+              <Link
+                to="/register"
+                className="text-orange-500 hover:text-orange-400 transition-colors"
+              >
                 Registrujte se
               </Link>
             </p>

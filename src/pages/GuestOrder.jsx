@@ -356,35 +356,42 @@ const GuestOrder = () => {
           </div>
         )}
 
-        {/* Menu Section - matching phone mockup */}
-        <div>
-          <p className="text-sm font-medium text-white mb-2">Ili izaberite iz menija</p>
-          <div className="space-y-2">
-            {tableInfo?.menu?.map((item) => (
-              <div
-                key={item.id}
-                className="bg-[#141414] rounded-xl p-3 flex items-center gap-3 border border-white/10 hover:border-orange-500/30 transition-colors"
-              >
-                {item.imageUrl && (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
-                  />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{item.name}</p>
-                  <p className="text-xs text-gray-500">{item.price} din</p>
-                </div>
-                <button
-                  onClick={() => addToCart({ ...item, quantity: 1, note: null })}
-                  className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center hover:bg-orange-500/30 transition-colors flex-shrink-0"
-                >
-                  <Plus className="w-4 h-4 text-orange-500" />
-                </button>
+        {/* Menu Section - grouped by categories */}
+        <div className="space-y-6">
+          <p className="text-sm font-medium text-white">Ili izaberite iz menija</p>
+          {tableInfo?.categories?.map((category) => (
+            <div key={category.id || 'uncategorized'}>
+              <p className="text-xs font-semibold text-orange-500 uppercase tracking-wider mb-2">
+                {category.name}
+              </p>
+              <div className="space-y-2">
+                {category.items?.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-[#141414] rounded-xl p-3 flex items-center gap-3 border border-white/10 hover:border-orange-500/30 transition-colors"
+                  >
+                    {item.imageUrl && (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-white truncate">{item.name}</p>
+                      <p className="text-xs text-gray-500">{item.price} din</p>
+                    </div>
+                    <button
+                      onClick={() => addToCart({ ...item, quantity: 1, note: null })}
+                      className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center hover:bg-orange-500/30 transition-colors flex-shrink-0"
+                    >
+                      <Plus className="w-4 h-4 text-orange-500" />
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
 

@@ -94,6 +94,17 @@ export const ordersAPI = {
   acknowledgeCall: (id) => api.patch(`/orders/waiter-calls/${id}/acknowledge`)
 };
 
+// Analytics
+export const analyticsAPI = {
+  getSummary: (period = 'today') => api.get('/analytics/summary', { params: { period } }),
+  getTopItems: (period = 'month', limit = 5) =>
+    api.get('/analytics/top-items', { params: { period, limit } }),
+  getHourly: (period = 'week') => api.get('/analytics/hourly', { params: { period } }),
+  getVoiceStats: (period = 'month') => api.get('/analytics/voice-stats', { params: { period } }),
+  getTableStats: (period = 'month', limit = 10) =>
+    api.get('/analytics/tables', { params: { period, limit } })
+};
+
 // Public (za goste - bez auth)
 export const publicAPI = {
   getTableInfo: (token) => api.get(`/public/${token}`),

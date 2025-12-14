@@ -11,6 +11,7 @@ import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import MenuManagement from './pages/MenuManagement';
 import TablesManagement from './pages/TablesManagement';
+import Analytics from './pages/Analytics';
 import GuestOrder from './pages/GuestOrder';
 
 // Loading spinner component
@@ -161,6 +162,14 @@ function App() {
               element={
                 <ProtectedRoute>
                   <TablesManagement />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/analytics"
+              element={
+                <ProtectedRoute>
+                  <Analytics />
                 </ProtectedRoute>
               }
             />
