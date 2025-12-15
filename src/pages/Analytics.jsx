@@ -27,7 +27,10 @@ import {
   BarChart3,
   Mic,
   Keyboard,
-  ArrowLeft
+  ArrowLeft,
+  XCircle,
+  Clock,
+  Calendar
 } from 'lucide-react';
 
 const Analytics = () => {
@@ -39,6 +42,10 @@ const Analytics = () => {
   const [hourly, setHourly] = useState(null);
   const [voiceStats, setVoiceStats] = useState(null);
   const [tableStats, setTableStats] = useState(null);
+  const [cancellation, setCancellation] = useState(null);
+  const [prepTime, setPrepTime] = useState(null);
+  const [busiestDays, setBusiestDays] = useState(null);
+  const [categoryRevenue, setCategoryRevenue] = useState(null);
 
   useEffect(() => {
     loadAllData();
@@ -47,12 +54,26 @@ const Analytics = () => {
   const loadAllData = async () => {
     setLoading(true);
     try {
-      const [summaryRes, topItemsRes, hourlyRes, voiceRes, tablesRes] = await Promise.all([
+      const [
+        summaryRes,
+        topItemsRes,
+        hourlyRes,
+        voiceRes,
+        tablesRes,
+        cancellationRes,
+        prepTimeRes,
+        busiestDaysRes,
+        categoryRevenueRes
+      ] = await Promise.all([
         analyticsAPI.getSummary(period),
         analyticsAPI.getTopItems(period, 5),
         analyticsAPI.getHourly(period),
         analyticsAPI.getVoiceStats(period),
-        analyticsAPI.getTableStats(period, 5)
+        analyticsAPI.getTableStats(period, 5),
+        analyticsAPI.getCancellation(period),
+        analyticsAPI.getPrepTime(period),
+        analyticsAPI.getBusiestDays(period),
+        analyticsAPI.getCategoryRevenue(period)
       ]);
 
       setSummary(summaryRes.data);
@@ -60,6 +81,10 @@ const Analytics = () => {
       setHourly(hourlyRes.data);
       setVoiceStats(voiceRes.data);
       setTableStats(tablesRes.data);
+      setCancellation(cancellationRes.data);
+      setPrepTime(prepTimeRes.data);
+      setBusiestDays(busiestDaysRes.data);
+      setCategoryRevenue(categoryRevenueRes.data);
     } catch (err) {
       console.error('Error loading analytics:', err);
     } finally {
@@ -156,7 +181,7 @@ const Analytics = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Summary Cards */}
+            {/* Summary Cards - Row 1 */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <SummaryCard
                 title="Promet"
@@ -175,6 +200,33 @@ const Analytics = () => {
                 value={formatCurrency(summary?.averageOrder?.value || 0)}
                 change={summary?.averageOrder?.changePercent || 0}
                 icon={<BarChart3 className="w-5 h-5" />}
+              />
+            </div>
+
+            {/* Summary Cards - Row 2 */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <SummaryCard
+                title="Stopa otkazivanja"
+                value={`${cancellation?.rate || 0}%`}
+                change={cancellation?.changePercent || 0}
+                icon={<XCircle className="w-5 h-5" />}
+                invertChange
+              />
+              <SummaryCard
+                title="Prosečno vreme pripreme"
+                value={`${prepTime?.avgMinutes || 0} min`}
+                change={prepTime?.changePercent || 0}
+                icon={<Clock className="w-5 h-5" />}
+                invertChange
+              />
+              <SummaryCard
+                title="Najprometniji dan"
+                value={busiestDays?.busiestDay || '-'}
+                subtitle={
+                  busiestDays?.busiestDayCount ? `${busiestDays.busiestDayCount} narudžbina` : null
+                }
+                icon={<Calendar className="w-5 h-5" />}
+                noChange
               />
             </div>
 
@@ -367,6 +419,95 @@ const Analytics = () => {
                 )}
               </div>
             </div>
+
+            {/* Third Row - Days and Categories */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Busiest Days */}
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-lg font-semibold text-white mb-4">Narudžbine po danima</h3>
+                {busiestDays?.days?.length > 0 ? (
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={busiestDays.days}>
+                      <XAxis
+                        dataKey="dayName"
+                        stroke="#6b7280"
+                        fontSize={11}
+                        tickFormatter={(value) => value.substring(0, 3)}
+                      />
+                      <YAxis stroke="#6b7280" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#1f2937',
+                          border: '1px solid #374151',
+                          borderRadius: '8px'
+                        }}
+                        labelStyle={{ color: '#f3f4f6' }}
+                        formatter={(value, name) => [
+                          name === 'count' ? `${value} narudžbina` : formatCurrency(value),
+                          name === 'count' ? 'Narudžbine' : 'Promet'
+                        ]}
+                      />
+                      <Bar dataKey="count" fill="#f97316" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-[250px] flex items-center justify-center text-gray-500">
+                    Nema podataka
+                  </div>
+                )}
+              </div>
+
+              {/* Category Revenue */}
+              <div className="glass rounded-2xl p-6">
+                <h3 className="text-lg font-semibold text-white mb-4">
+                  Promet po kategorijama
+                  {categoryRevenue?.totalRevenue > 0 && (
+                    <span className="text-sm font-normal text-gray-400 ml-2">
+                      (Ukupno: {formatCurrency(categoryRevenue.totalRevenue)})
+                    </span>
+                  )}
+                </h3>
+                {categoryRevenue?.categories?.length > 0 ? (
+                  <div className="flex items-center gap-6">
+                    <ResponsiveContainer width={150} height={150}>
+                      <PieChart>
+                        <Pie
+                          data={categoryRevenue.categories.slice(0, 5)}
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={45}
+                          outerRadius={65}
+                          paddingAngle={2}
+                          dataKey="revenue"
+                        >
+                          {categoryRevenue.categories.slice(0, 5).map((_, index) => (
+                            <Cell key={index} fill={COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="flex-1 space-y-2 max-h-[150px] overflow-y-auto">
+                      {categoryRevenue.categories.slice(0, 5).map((cat, index) => (
+                        <div key={cat.categoryId} className="flex items-center gap-2">
+                          <div
+                            className="w-3 h-3 rounded-full"
+                            style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                          />
+                          <span className="text-white text-sm flex-1 truncate">
+                            {cat.categoryName}
+                          </span>
+                          <span className="text-gray-400 text-sm">{cat.percent}%</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="h-[150px] flex items-center justify-center text-gray-500">
+                    Nema podataka
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>
@@ -375,8 +516,9 @@ const Analytics = () => {
 };
 
 // Summary Card Component
-const SummaryCard = ({ title, value, change, icon }) => {
-  const isPositive = change >= 0;
+const SummaryCard = ({ title, value, change, icon, invertChange, noChange, subtitle }) => {
+  // Za invertChange (npr. cancellation rate, prep time), niže je bolje
+  const isPositive = invertChange ? change <= 0 : change >= 0;
 
   return (
     <div className="glass rounded-2xl p-6 hover:border-orange-500/30 transition-all">
@@ -387,13 +529,17 @@ const SummaryCard = ({ title, value, change, icon }) => {
         </div>
       </div>
       <div className="text-2xl font-bold text-white mb-2">{value}</div>
-      <div
-        className={`flex items-center gap-1 text-sm ${isPositive ? 'text-green-500' : 'text-red-500'}`}
-      >
-        {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-        <span>{Math.abs(change)}%</span>
-        <span className="text-gray-500">vs prethodni period</span>
-      </div>
+      {noChange ? (
+        subtitle && <div className="text-sm text-gray-400">{subtitle}</div>
+      ) : (
+        <div
+          className={`flex items-center gap-1 text-sm ${isPositive ? 'text-green-500' : 'text-red-500'}`}
+        >
+          {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+          <span>{Math.abs(change)}%</span>
+          <span className="text-gray-500">vs prethodni period</span>
+        </div>
+      )}
     </div>
   );
 };

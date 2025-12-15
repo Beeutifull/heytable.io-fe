@@ -1,20 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  Mic,
-  MicOff,
-  Send,
-  Plus,
-  Minus,
-  Loader2,
-  Phone,
-  ShoppingCart,
-  X,
-  CheckCircle
-} from 'lucide-react';
+import { Mic, MicOff, Send, Plus, Minus, Loader2, Phone, ShoppingCart, X } from 'lucide-react';
 import { publicAPI } from '../services/api';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
 import { useToast } from '../context/ToastContext';
+import { CategoryTabs, MenuItemCard, MenuItemRow, OrderStatusTracker } from '../components/guest';
 
 const GuestOrder = () => {
   const { token } = useParams();
@@ -34,7 +24,15 @@ const GuestOrder = () => {
 
   // Submission state
   const [submitting, setSubmitting] = useState(false);
-  const [orderSuccess, setOrderSuccess] = useState(false);
+  const [submittedOrder, setSubmittedOrder] = useState(null); // Zamena za orderSuccess
+
+  // Waiter call cooldown (seconds remaining)
+  const [waiterCooldown, setWaiterCooldown] = useState(0);
+  const WAITER_COOLDOWN_SECONDS = 60;
+
+  // Category navigation state
+  const [activeCategory, setActiveCategory] = useState(null);
+  const categorySectionsRef = useRef({});
 
   const { isRecording, audioBlob, startRecording, stopRecording, resetRecording } =
     useVoiceRecorder();
@@ -49,10 +47,59 @@ const GuestOrder = () => {
     }
   }, [audioBlob]);
 
+  // Waiter cooldown countdown
+  useEffect(() => {
+    if (waiterCooldown <= 0) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setWaiterCooldown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [waiterCooldown]);
+
+  // IntersectionObserver za auto-highlight kategorija
+  useEffect(() => {
+    if (!tableInfo?.categories?.length) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveCategory(entry.target.dataset.categoryId);
+          }
+        });
+      },
+      { rootMargin: '-120px 0px -60% 0px' }
+    );
+
+    Object.values(categorySectionsRef.current).forEach((section) => {
+      if (section) {
+        observer.observe(section);
+      }
+    });
+
+    return () => observer.disconnect();
+  }, [tableInfo?.categories]);
+
   const loadTableInfo = async () => {
     try {
       const response = await publicAPI.getTableInfo(token);
       setTableInfo(response.data);
+      // Set first category as active
+      if (response.data?.categories?.[0]) {
+        setActiveCategory(response.data.categories[0].id);
+      }
     } catch {
       setError('Sto nije pronađen ili nije aktivan.');
     } finally {
@@ -85,19 +132,23 @@ const GuestOrder = () => {
     }
   };
 
-  const addToCart = (item) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.id === item.id && i.note === item.note);
-      if (existing) {
-        return prev.map((i) =>
-          i.id === item.id && i.note === item.note
-            ? { ...i, quantity: i.quantity + (item.quantity || 1) }
-            : i
-        );
-      }
-      return [...prev, { ...item, quantity: item.quantity || 1 }];
-    });
-  };
+  const addToCart = useCallback(
+    (item) => {
+      setCart((prev) => {
+        const existing = prev.find((i) => i.id === item.id && i.note === item.note);
+        if (existing) {
+          return prev.map((i) =>
+            i.id === item.id && i.note === item.note
+              ? { ...i, quantity: i.quantity + (item.quantity || 1) }
+              : i
+          );
+        }
+        return [...prev, { ...item, quantity: item.quantity || 1 }];
+      });
+      toast.success(`${item.name} dodato u korpu`);
+    },
+    [toast]
+  );
 
   const updateQuantity = (index, delta) => {
     setCart((prev) =>
@@ -135,7 +186,7 @@ const GuestOrder = () => {
 
     setSubmitting(true);
     try {
-      await publicAPI.createOrder(token, {
+      const response = await publicAPI.createOrder(token, {
         items: cart.map((item) => ({
           id: item.id,
           quantity: item.quantity,
@@ -143,7 +194,16 @@ const GuestOrder = () => {
         })),
         transcript
       });
-      setOrderSuccess(true);
+
+      // Sačuvaj celu narudžbinu za praćenje
+      setSubmittedOrder({
+        id: response.data.id,
+        status: response.data.status,
+        items: cart,
+        total: getTotal(),
+        createdAt: response.data.createdAt
+      });
+
       setCart([]);
       setShowCart(false);
     } catch {
@@ -154,12 +214,31 @@ const GuestOrder = () => {
   };
 
   const callWaiter = async () => {
+    if (waiterCooldown > 0) {
+      return;
+    }
+
     try {
       await publicAPI.callWaiter(token);
       toast.success('Konobar je pozvan!');
+      setWaiterCooldown(WAITER_COOLDOWN_SECONDS);
     } catch {
       toast.error('Greška pri pozivanju konobara.');
     }
+  };
+
+  const handleCategoryClick = (categoryId) => {
+    setActiveCategory(categoryId);
+    const section = categorySectionsRef.current[categoryId];
+    if (section) {
+      const offset = 140; // Header + tabs height
+      const top = section.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
+
+  const handleNewOrder = () => {
+    setSubmittedOrder(null);
   };
 
   if (loading) {
@@ -192,20 +271,27 @@ const GuestOrder = () => {
     );
   }
 
-  if (orderSuccess) {
+  // Prikaz praćenja statusa narudžbine
+  if (submittedOrder) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] p-4 relative overflow-hidden">
-        <div className="absolute top-1/3 left-1/4 w-64 h-64 bg-green-500/10 rounded-full blur-[100px] pointer-events-none" />
-
-        <div className="text-center relative z-10">
-          <div className="w-20 h-20 rounded-2xl bg-green-500/20 border border-green-500/30 flex items-center justify-center mx-auto mb-6">
-            <CheckCircle className="w-10 h-10 text-green-500" />
+      <div className="min-h-screen bg-[#0A0A0A]">
+        {/* Header */}
+        <header className="sticky top-0 z-20 bg-[#141414] border-b border-white/10">
+          <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+            <div>
+              <h1 className="font-semibold text-white text-sm">{tableInfo?.restaurant?.name}</h1>
+              <p className="text-xs text-gray-500">Sto {tableInfo?.table?.tableNumber}</p>
+            </div>
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2">Narudžbina poslata!</h2>
-          <p className="text-gray-500 mb-8">Konobar će vam uskoro doneti porudžbinu.</p>
-          <button onClick={() => setOrderSuccess(false)} className="btn-primary">
-            Nova narudžbina
-          </button>
+        </header>
+
+        <div className="max-w-lg mx-auto">
+          <OrderStatusTracker
+            order={submittedOrder}
+            onNewOrder={handleNewOrder}
+            onCallWaiter={callWaiter}
+            waiterCooldown={waiterCooldown}
+          />
         </div>
       </div>
     );
@@ -254,7 +340,7 @@ const GuestOrder = () => {
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] pb-24">
-      {/* Header - matching phone mockup exactly */}
+      {/* Header */}
       <header className="sticky top-0 z-20 bg-[#141414] border-b border-white/10">
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
           <div>
@@ -264,10 +350,19 @@ const GuestOrder = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={callWaiter}
-              className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center hover:bg-white/15 transition-colors"
-              title="Pozovi konobara"
+              disabled={waiterCooldown > 0}
+              className={`
+                min-w-8 h-8 px-2 rounded-lg flex items-center justify-center gap-1 transition-colors
+                ${waiterCooldown > 0 ? 'bg-white/5 cursor-not-allowed' : 'bg-white/10 hover:bg-white/15'}
+              `}
+              title={waiterCooldown > 0 ? `Možete ponovo za ${waiterCooldown}s` : 'Pozovi konobara'}
             >
-              <Phone className="w-4 h-4 text-gray-400" />
+              <Phone
+                className={`w-4 h-4 ${waiterCooldown > 0 ? 'text-gray-600' : 'text-gray-400'}`}
+              />
+              {waiterCooldown > 0 && (
+                <span className="text-xs text-gray-500 font-medium">{waiterCooldown}s</span>
+              )}
             </button>
             <button
               onClick={() => setShowCart(true)}
@@ -284,6 +379,19 @@ const GuestOrder = () => {
         </div>
       </header>
 
+      {/* Category Tabs - Sticky */}
+      {tableInfo?.categories?.length > 0 && (
+        <div className="sticky top-[57px] z-10 bg-[#0A0A0A] border-b border-white/5">
+          <div className="max-w-lg mx-auto px-4">
+            <CategoryTabs
+              categories={tableInfo.categories}
+              activeCategory={activeCategory}
+              onCategoryClick={handleCategoryClick}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Error toast */}
       {error && (
         <div className="max-w-lg mx-auto px-4 py-2">
@@ -296,13 +404,13 @@ const GuestOrder = () => {
         </div>
       )}
 
-      {/* App Content - matching phone mockup */}
+      {/* App Content */}
       <div className="max-w-lg mx-auto p-4 space-y-4">
-        {/* Voice Recording Card - matching phone mockup exactly */}
+        {/* Voice Recording Card */}
         <div className="bg-[#141414] rounded-2xl p-5 text-center border border-white/10">
           <p className="text-sm font-medium text-white mb-4">{getVoicePromptText()}</p>
 
-          {/* Mic Button with Pulse Animation - exactly like phone mockup */}
+          {/* Mic Button with Pulse Animation */}
           <div className="relative inline-flex items-center justify-center">
             {isRecording && (
               <div className="absolute w-20 h-20 bg-orange-500/20 rounded-full animate-ping"></div>
@@ -319,7 +427,7 @@ const GuestOrder = () => {
           <p className="text-xs text-gray-500 mt-4">{getVoiceHintText()}</p>
         </div>
 
-        {/* Parsed Order Preview - matching phone mockup */}
+        {/* Parsed Order Preview */}
         {transcript && parsedItems.length > 0 && (
           <div className="bg-[#141414] rounded-2xl p-4 border border-white/10">
             <p className="text-xs text-gray-500 mb-2 italic">"{transcript}"</p>
@@ -344,7 +452,6 @@ const GuestOrder = () => {
               ))}
             </div>
 
-            {/* Add to cart button - matching phone mockup */}
             <button
               onClick={addParsedItemsToCart}
               className="w-full mt-4 bg-orange-500 text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:bg-orange-600 transition-colors"
@@ -356,42 +463,52 @@ const GuestOrder = () => {
           </div>
         )}
 
-        {/* Menu Section - grouped by categories */}
+        {/* Menu Section - Smart display based on images */}
         <div className="space-y-6">
           <p className="text-sm font-medium text-white">Ili izaberite iz menija</p>
-          {tableInfo?.categories?.map((category) => (
-            <div key={category.id || 'uncategorized'}>
-              <p className="text-xs font-semibold text-orange-500 uppercase tracking-wider mb-2">
-                {category.name}
-              </p>
-              <div className="space-y-2">
-                {category.items?.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-[#141414] rounded-xl p-3 flex items-center gap-3 border border-white/10 hover:border-orange-500/30 transition-colors"
-                  >
-                    {item.imageUrl && (
-                      <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
+
+          {tableInfo?.categories?.map((category) => {
+            const itemsWithImages = category.items?.filter((item) => item.imageUrl) || [];
+            const itemsWithoutImages = category.items?.filter((item) => !item.imageUrl) || [];
+
+            return (
+              <div
+                key={category.id || 'uncategorized'}
+                ref={(el) => (categorySectionsRef.current[category.id] = el)}
+                data-category-id={category.id}
+              >
+                <p className="text-xs font-semibold text-orange-500 uppercase tracking-wider mb-3">
+                  {category.name}
+                </p>
+
+                {/* Grid za stavke sa slikama */}
+                {itemsWithImages.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 mb-3">
+                    {itemsWithImages.map((item) => (
+                      <MenuItemCard
+                        key={item.id}
+                        item={item}
+                        onAdd={(i) => addToCart({ ...i, quantity: 1, note: null })}
                       />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-white truncate">{item.name}</p>
-                      <p className="text-xs text-gray-500">{item.price} din</p>
-                    </div>
-                    <button
-                      onClick={() => addToCart({ ...item, quantity: 1, note: null })}
-                      className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center hover:bg-orange-500/30 transition-colors flex-shrink-0"
-                    >
-                      <Plus className="w-4 h-4 text-orange-500" />
-                    </button>
+                    ))}
                   </div>
-                ))}
+                )}
+
+                {/* Lista za stavke bez slika */}
+                {itemsWithoutImages.length > 0 && (
+                  <div className="space-y-2">
+                    {itemsWithoutImages.map((item) => (
+                      <MenuItemRow
+                        key={item.id}
+                        item={item}
+                        onAdd={(i) => addToCart({ ...i, quantity: 1, note: null })}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

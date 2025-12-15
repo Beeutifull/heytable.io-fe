@@ -102,7 +102,12 @@ export const analyticsAPI = {
   getHourly: (period = 'week') => api.get('/analytics/hourly', { params: { period } }),
   getVoiceStats: (period = 'month') => api.get('/analytics/voice-stats', { params: { period } }),
   getTableStats: (period = 'month', limit = 10) =>
-    api.get('/analytics/tables', { params: { period, limit } })
+    api.get('/analytics/tables', { params: { period, limit } }),
+  getCancellation: (period = 'month') => api.get('/analytics/cancellation', { params: { period } }),
+  getPrepTime: (period = 'month') => api.get('/analytics/prep-time', { params: { period } }),
+  getBusiestDays: (period = 'month') => api.get('/analytics/busiest-days', { params: { period } }),
+  getCategoryRevenue: (period = 'month') =>
+    api.get('/analytics/category-revenue', { params: { period } })
 };
 
 // Public (za goste - bez auth)

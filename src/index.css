@@ -301,3 +301,30 @@ p {
 .animate-slide-in {
   animation: slide-in 0.3s ease-out;
 }
+
+/* Status change animation - for order tracking */
+@keyframes status-change {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-status-change {
+  animation: status-change 0.5s ease-out;
+}
+
+/* Hide scrollbar for category tabs */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
